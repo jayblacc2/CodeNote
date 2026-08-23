@@ -339,7 +339,7 @@ export function EditorPage({ id, store, onBack }: Props) {
                       <span className={`trigger-pill ${v.trigger}`}>{v.trigger.replace('-', ' ')}</span>
                     </div>
                     <details>
-                      <summary className="btn btn-ghost" onClick={e => e.preventDefault()}>Preview</summary>
+                      <summary className="btn btn-ghost">Preview</summary>
                       <CodeBlock code={v.code.slice(0, 600)} language={snippet.language} maxHeight={280} />
                     </details>
                     <button className="btn btn-secondary" disabled={i === 0} onClick={() => onRevert(v)} title="Restore this version">

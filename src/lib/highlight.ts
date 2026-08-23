@@ -13,6 +13,29 @@ import 'prismjs/components/prism-json'
 import 'prismjs/components/prism-bash'
 import 'prismjs/components/prism-sql'
 
+// Vue SFC grammar — prismjs 1.29 ships no standalone prism-vue component, so
+// register one here: reuse the markup grammar for the template shell and embed
+// CSS / JavaScript inside <style> / <script> blocks.
+if (!Prism.languages.vue) {
+  Prism.languages.vue = Prism.languages.extend('markup', {})
+  Prism.languages.insertBefore('vue', 'tag', {
+    style: {
+      pattern: /<style[\s\S]*?<\/style>/i,
+      greedy: true,
+      inside: {
+        'language-css': { pattern: /[\s\S]+/, inside: Prism.languages.css },
+      },
+    },
+    script: {
+      pattern: /<script[\s\S]*?<\/script>/i,
+      greedy: true,
+      inside: {
+        'language-javascript': { pattern: /[\s\S]+/, inside: Prism.languages.javascript },
+      },
+    },
+  })
+}
+
 export function highlight(code: string, lang: string): string {
   const grammar = Prism.languages[lang] ?? Prism.languages.plaintext
   try {
