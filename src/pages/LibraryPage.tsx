@@ -144,6 +144,62 @@ export function LibraryPage({ store, onOpen }: Props) {
           <div className="empty-state">
             {all.length === 0 ? (
               <>
+                <div className="empty-illustration" aria-hidden>
+                  <svg viewBox="0 0 360 170" role="img">
+                    <defs>
+                      <linearGradient id="eo-acc" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stopColor="var(--accent)" />
+                        <stop offset="1" stopColor="var(--cyan)" />
+                      </linearGradient>
+                      <radialGradient id="eo-glow" cx="0.5" cy="0.45" r="0.62">
+                        <stop offset="0" stopColor="var(--accent)" stopOpacity="0.3" />
+                        <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+
+                    <rect x="0" y="0" width="360" height="170" fill="url(#eo-glow)" />
+
+                    {/* orbit constellation */}
+                    <g className="eo-float eo-slow">
+                      <g transform="rotate(-12 180 80)">
+                        <ellipse cx="180" cy="80" rx="126" ry="42" fill="none" stroke="var(--border-strong)" strokeWidth="1" strokeDasharray="3 7" />
+                        <circle cx="180" cy="38" r="3" fill="var(--cyan)" />
+                        <circle cx="306" cy="80" r="2.4" fill="var(--accent)" />
+                      </g>
+                    </g>
+
+                    {/* code window */}
+                    <g className="eo-float">
+                      <rect x="92" y="40" width="176" height="92" rx="14" fill="var(--bg-card)" stroke="var(--border-strong)" strokeWidth="1.2" />
+                      <rect x="92" y="40" width="176" height="92" rx="14" fill="url(#eo-acc)" opacity="0.06" />
+                      <g>
+                        <circle cx="107" cy="54" r="3" fill="var(--red)" />
+                        <circle cx="117" cy="54" r="3" fill="var(--amber)" />
+                        <circle cx="127" cy="54" r="3" fill="var(--green)" />
+                      </g>
+                      <rect x="108" y="69" width="92" height="7" rx="3.5" fill="var(--accent)" opacity="0.85" />
+                      <rect x="108" y="83" width="128" height="7" rx="3.5" fill="var(--border-strong)" />
+                      <rect x="108" y="97" width="58" height="7" rx="3.5" fill="var(--cyan)" opacity="0.8" />
+                      <rect x="108" y="111" width="104" height="7" rx="3.5" fill="var(--border-strong)" />
+                      <rect x="216" y="111" width="3" height="7" fill="var(--cyan)" className="eo-caret" />
+                    </g>
+
+                    {/* sparkles */}
+                    <g className="eo-float eo-slow">
+                      <path d="M70 28l2.8 6.4 6.4 2.8-6.4 2.8L70 46.4l-2.8-6.4-6.4-2.8 6.4-2.8z" fill="var(--accent)" />
+                      <path d="M292 118l2.3 5.2 5.2 2.3-5.2 2.3-2.3 5.2-2.3-5.2-5.2-2.3 5.2-2.3z" fill="var(--cyan)" opacity="0.9" />
+                      <circle cx="244" cy="26" r="2" fill="var(--text-3)" />
+                      <circle cx="58" cy="134" r="1.8" fill="var(--text-3)" />
+                      <circle cx="320" cy="44" r="1.6" fill="var(--text-3)" />
+                    </g>
+
+                    {/* floating tag */}
+                    <g className="eo-float eo-tag">
+                      <rect x="272" y="30" width="48" height="30" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.2" />
+                      <text x="296" y="50" fontFamily="var(--font-mono)" fontSize="13" fill="var(--accent)" textAnchor="middle">{'</>'}</text>
+                    </g>
+                  </svg>
+                </div>
                 <h3>Your library is empty</h3>
                 <p>
                   Paste any code snippet — formatting, language detection and syntax highlighting happen automatically.

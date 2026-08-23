@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { Settings, ThemeMode } from '../types'
 import { exportBackup, importBackup, storageStats, wipeAllData } from '../lib/storage'
 import { useToast } from '../components/toast'
-import { IconShield, IconEye, IconEyeOff, IconDownload, IconUpload, IconX, IconSun, IconMoon } from '../components/icons'
+import { IconShield, IconLock, IconCheck, IconMonitor, IconEye, IconEyeOff, IconDownload, IconUpload, IconX, IconSun, IconMoon } from '../components/icons'
 import type { StoreApi } from '../hooks/useStore'
 
 interface Props {
@@ -15,10 +15,10 @@ type AiStatus =
   | { state: 'ok'; message: string }
   | { state: 'error'; message: string }
 
-const THEME_OPTIONS: { value: ThemeMode; label: string; swatch: string; icon?: 'sun' | 'moon' }[] = [
-  { value: 'system', label: 'System', swatch: 'sys' },
-  { value: 'dark', label: 'Dark', swatch: 'dark', icon: 'moon' },
-  { value: 'light', label: 'Light', swatch: 'light', icon: 'sun' },
+const THEME_OPTIONS: { value: ThemeMode; label: string; hint: string }[] = [
+  { value: 'system', label: 'System', hint: 'Follows your OS' },
+  { value: 'dark', label: 'Dark', hint: 'Deep Space' },
+  { value: 'light', label: 'Light', hint: 'Paper Ink' },
 ]
 
 export function SettingsPage({ store }: Props) {
@@ -91,16 +91,36 @@ export function SettingsPage({ store }: Props) {
         <h2>Appearance</h2>
         <p className="section-sub">Choose a theme tuned for comfortable long code-reading sessions. Persisted locally.</p>
         <div className="theme-options">
-          {THEME_OPTIONS.map(o => (
-            <button
-              key={o.value}
-              className={`theme-option ${settings.theme.mode === o.value ? 'active' : ''}`}
-              onClick={() => update({ theme: { mode: o.value } })}
-            >
-              <span className={`theme-swatch ${o.swatch}`} />
-              {o.label}
-            </button>
-          ))}
+          {THEME_OPTIONS.map(o => {
+            const active = settings.theme.mode === o.value
+            return (
+              <button
+                key={o.value}
+                className={`theme-option ${active ? 'active' : ''}`}
+                onClick={() => update({ theme: { mode: o.value } })}
+                aria-pressed={active}
+              >
+                <span className={`theme-preview prv-${o.value}`}>
+                  <span className="tp-chrome"><i /><i /><i /></span>
+                  <span className="tp-lines">
+                    <span className="tp-line" style={{ width: '80%' }} />
+                    <span className="tp-line" style={{ width: '95%' }} />
+                    <span className="tp-line" style={{ width: '58%' }} />
+                  </span>
+                </span>
+                {active && (
+                  <span className="theme-check" aria-hidden><IconCheck size={11} /></span>
+                )}
+                <span className="theme-option-row">
+                  <IconMonitor size={13} />
+                  <span className="theme-option-label">
+                    <strong>{o.label}</strong>
+                    <em>{o.hint}</em>
+                  </span>
+                </span>
+              </button>
+            )
+          })}
         </div>
       </section>
 
@@ -115,6 +135,7 @@ export function SettingsPage({ store }: Props) {
         <div className="field">
           <label htmlFor="ai-key">API key</label>
           <div className="key-field">
+            <span className="key-lock" aria-hidden><IconLock size={13} /></span>
             <input
               id="ai-key"
               className="input mono"
@@ -122,6 +143,7 @@ export function SettingsPage({ store }: Props) {
               value={ai.apiKey}
               placeholder="sk-…"
               autoComplete="off"
+              spellCheck={false}
               onChange={e => update({ ai: { ...ai, apiKey: e.target.value } })}
             />
             <button className="key-reveal" onClick={() => setShowKey(v => !v)} aria-label={showKey ? 'Hide key' : 'Show key'}>
