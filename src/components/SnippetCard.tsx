@@ -5,6 +5,7 @@ import { copyToClipboard } from '../lib/clipboard'
 import { shareSnippet } from '../lib/share'
 import { timeAgo } from '../lib/utils'
 import { useToast } from './toast'
+import { useConfirm } from './confirm'
 import { IconCopy, IconCheck, IconShare, IconStar, IconTrash } from './icons'
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 
 export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete }: Props) {
   const toast = useToast()
+  const confirm = useConfirm()
   const [copied, setCopied] = useState(false)
 
   const previewLines = s.code.split('\n').slice(0, 12).join('\n')
@@ -27,6 +29,15 @@ export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete }: 
     }
   }, [previewLines, s.language])
   const lang = normalizeLang(s.language)
+
+  const onDeleteClick = async () => {
+    const ok = await confirm({
+      title: `Delete "${s.title || 'Untitled snippet'}"?`,
+      message: 'This permanently removes the snippet from this browser. It cannot be undone.',
+      confirmLabel: 'Delete',
+    })
+    if (ok) onDelete(s.id)
+  }
 
   const onCopy = async (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -44,7 +55,20 @@ export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete }: 
   }
 
   return (
-    <article className="card snippet-card" onClick={() => onOpen(s.id)}>
+    <article
+      className="card snippet-card"
+      role="button"
+      tabIndex={0}
+      aria-label={`Open snippet: ${s.title || 'Untitled snippet'}`}
+      onClick={() => onOpen(s.id)}
+      onKeyDown={e => {
+        if (e.target !== e.currentTarget) return
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onOpen(s.id)
+        }
+      }}
+    >
       <div className="snippet-card-head">
         <h3 className={`snippet-card-title ${s.title ? '' : 'untitled'}`}>{s.title || 'Untitled snippet'}</h3>
         <button
@@ -78,16 +102,7 @@ export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete }: 
           <button className="mini-btn" onClick={onShare} title="Share to chat apps" aria-label="Share">
             <IconShare size={14} />
           </button>
-          <button
-            className="mini-btn"
-            onClick={() => {
-              if (confirm(`Delete "${s.title || 'Untitled snippet'}"? This cannot be undone.`)) {
-                onDelete(s.id)
-              }
-            }}
-            title="Delete"
-            aria-label="Delete"
-          >
+          <button className="mini-btn" onClick={onDeleteClick} title="Delete" aria-label="Delete">
             <IconTrash size={14} />
           </button>
         </div>

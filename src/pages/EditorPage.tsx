@@ -12,6 +12,7 @@ import { copyToClipboard } from '../lib/clipboard'
 import { CodeBlock } from '../components/CodeBlock'
 import { TagInput } from '../components/TagInput'
 import { useToast } from '../components/toast'
+import { useConfirm } from '../components/confirm'
 import {
   IconArrowLeft, IconStar, IconShare, IconSparkles, IconHistory,
   IconTrash, IconCopy, IconCheck,
@@ -35,10 +36,12 @@ export function EditorPage({ id, store, onBack }: Props) {
   const snippet = store.snippets[id]
   const settings = store.settings
   const toast = useToast()
+  const confirm = useConfirm()
   const [notesMode, setNotesMode] = useState<NotesMode>('edit')
   const [showHistory, setShowHistory] = useState(false)
   const [ai, setAi] = useState<AiState>({ status: 'idle' })
   const [showCodePreview, setShowCodePreview] = useState(false)
+  const [savedFlash, setSavedFlash] = useState<'shown' | 'leaving' | null>(null)
 
   // ── version-history bookkeeping ───────────────────────────────────
   const dirtyRef = useRef(false)
@@ -79,6 +82,17 @@ export function EditorPage({ id, store, onBack }: Props) {
     mountedRef.current = true
     return () => { mountedRef.current = false }
   }, [])
+
+  // "Saved" trust cue: flash briefly whenever the snippet is persisted
+  const firstSaveRef = useRef(true)
+  useEffect(() => {
+    if (!snippet) return
+    if (firstSaveRef.current) { firstSaveRef.current = false; return }
+    setSavedFlash('shown')
+    const t1 = setTimeout(() => setSavedFlash('leaving'), 1400)
+    const t2 = setTimeout(() => setSavedFlash(null), 1800)
+    return () => { clearTimeout(t1); clearTimeout(t2) }
+  }, [snippet?.updatedAt])
 
   if (!snippet) {
     return (
@@ -168,7 +182,7 @@ export function EditorPage({ id, store, onBack }: Props) {
         <span className="spacer" />
         <button className="btn btn-secondary" onClick={onCopy}><IconCopy size={15} /> Copy</button>
         <button className="btn btn-secondary" onClick={onShare}><IconShare size={15} /> Share</button>
-        <button className="btn btn-primary" onClick={runRefactor} disabled={ai.status === 'loading'}>
+        <button className={`btn btn-primary ${ai.status === 'loading' ? 'shimmering' : ''}`} onClick={runRefactor} disabled={ai.status === 'loading'}>
           {ai.status === 'loading' ? <span className="ai-spinner" /> : <IconSparkles size={15} />}
           {ai.status === 'loading' ? 'Refactoring…' : 'Refactor with AI'}
         </button>
@@ -184,6 +198,11 @@ export function EditorPage({ id, store, onBack }: Props) {
         aria-label="Snippet title"
       />
       <div className="editor-meta-row">
+        {savedFlash && (
+          <span className={`saved-pill ${savedFlash === 'leaving' ? 'leaving' : ''}`}>
+            <IconCheck size={11} /> Saved
+          </span>
+        )}
         <span>Created {timeAgo(snippet.createdAt)}</span>
         <span className="dot">·</span>
         <span>Edited {timeAgo(snippet.updatedAt)}</span>
@@ -212,11 +231,15 @@ export function EditorPage({ id, store, onBack }: Props) {
         </button>
         <button
           className="icon-btn"
-          onClick={() => {
-            if (confirm(`Delete "${snippet.title || 'Untitled snippet'}"? This also removes its version history.`)) {
-              store.deleteSnippet(snippet.id)
-              onBack()
-            }
+          onClick={async () => {
+            const ok = await confirm({
+              title: `Delete "${snippet.title || 'Untitled snippet'}"?`,
+              message: 'The snippet and its version history will be permanently removed from this browser.',
+              confirmLabel: 'Delete',
+            })
+            if (!ok) return
+            store.deleteSnippet(snippet.id)
+            onBack()
           }}
           title="Delete snippet"
           aria-label="Delete snippet"

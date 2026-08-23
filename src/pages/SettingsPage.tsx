@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { Settings, ThemeMode } from '../types'
 import { exportBackup, importBackup, storageStats, wipeAllData } from '../lib/storage'
 import { useToast } from '../components/toast'
+import { useConfirm } from '../components/confirm'
 import { IconShield, IconLock, IconCheck, IconMonitor, IconEye, IconEyeOff, IconDownload, IconUpload, IconX, IconSun, IconMoon } from '../components/icons'
 import type { StoreApi } from '../hooks/useStore'
 
@@ -24,6 +25,7 @@ const THEME_OPTIONS: { value: ThemeMode; label: string; hint: string }[] = [
 export function SettingsPage({ store }: Props) {
   const { settings, saveSettingsNow } = store
   const toast = useToast()
+  const confirm = useConfirm()
   const fileRef = useRef<HTMLInputElement>(null)
   const [showKey, setShowKey] = useState(false)
   const [includeKey, setIncludeKey] = useState(false)
@@ -77,9 +79,14 @@ export function SettingsPage({ store }: Props) {
     reader.readAsText(file)
   }
 
-  const onWipe = () => {
-    if (!confirm('Delete ALL snippets, notes, history and settings? This cannot be undone.')) return
-    if (!confirm('This permanently erases everything stored in this browser. Continue?')) return
+  const onWipe = async () => {
+    const ok = await confirm({
+      title: 'Erase all CodeNote data?',
+      message:
+        'This permanently deletes every snippet, note, version history and setting stored in this browser. Export a backup first if you might need it.',
+      confirmLabel: 'Erase everything',
+    })
+    if (!ok) return
     wipeAllData()
     location.reload()
   }
@@ -179,7 +186,11 @@ export function SettingsPage({ store }: Props) {
         </div>
 
         <div className="ai-actions">
-          <button className="btn btn-secondary" onClick={testConnection} disabled={aiStatus.state === 'testing' || !ai.apiKey.trim()}>
+          <button
+            className={`btn btn-secondary ${aiStatus.state === 'testing' ? 'shimmering' : ''}`}
+            onClick={testConnection}
+            disabled={aiStatus.state === 'testing' || !ai.apiKey.trim()}
+          >
             {aiStatus.state === 'testing' ? <span className="ai-spinner" /> : null}
             {aiStatus.state === 'testing' ? 'Testing…' : 'Test connection'}
           </button>

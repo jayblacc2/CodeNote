@@ -79,9 +79,9 @@ export function App() {
       <header className="topbar">
         <div className="brand">
           <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden>
-            <rect width="64" height="64" rx="14" fill="#0b0e1a" />
-            <path d="M24 20 L12 32 L24 44" stroke="#8b7cf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M40 20 L52 32 L40 44" stroke="#4dd8e6" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            <rect width="64" height="64" rx="12" fill="#0c0e12" />
+            <path d="M24 20 L12 32 L24 44" stroke="#b026ff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M40 20 L52 32 L40 44" stroke="#00f0ff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span className="brand-name">CodeNote</span>
         </div>

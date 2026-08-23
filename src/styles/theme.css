@@ -1,21 +1,21 @@
 /* ══════════════════════════════════════════════════════════════════
-   CodeNote Design System — "Deep Space" developer theme
-   Dark (default): deep indigo-navy surfaces, violet→cyan accents,
-   custom-crafted syntax palette tuned for long reading sessions.
-   Light: airy paper surfaces, same accent family, WCAG-AA contrast.
+   CodeNote Design System — "Kinetic Developer"
+   Premium glassmorphic command-center theme: deepest space-navy
+   surfaces, Kinetic Purple energy, Data Cyan data accents,
+   Syntactic Orange warnings. Geist UI + JetBrains Mono code.
    ══════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* Typography */
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Typography — Geist structures the UI, JetBrains Mono carries code */
+  --font-ui: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
-  /* Radii */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
+  /* Radii — sharp and precise: 4px controls, 6px inputs, 8px panels */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
 
-  /* Motion */
+  /* Motion (Kinetic) */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -23,64 +23,69 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg-app: #0b0e1a;            /* deep space navy            */
-  --bg-sidebar: #0e1226;
-  --bg-card: #131834;           /* raised surface             */
-  --bg-inset: #0d1128;          /* wells, code backgrounds    */
-  --bg-hover: rgba(139, 124, 248, 0.08);
+  --bg-app: #05070a;                     /* deepest space-navy        */
+  --bg-sidebar: #0e1116;
+  --bg-card: rgba(29, 32, 35, 0.72);     /* glass surface-container   */
+  --bg-inset: #0c0e12;                   /* obsidian wells            */
+  --bg-hover: rgba(229, 181, 255, 0.07);
 
-  --border: rgba(148, 163, 216, 0.14);
-  --border-strong: rgba(148, 163, 216, 0.28);
+  --border: rgba(255, 255, 255, 0.10);           /* neutral 1px       */
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-active: rgba(176, 38, 255, 0.40);      /* active purple    */
 
-  --text-1: #eceef8;            /* primary text               */
-  --text-2: #9aa3c7;            /* secondary text             */
-  --text-3: #5d668f;            /* faint / placeholders       */
+  --text-1: #e1e2e7;                     /* on-surface                */
+  --text-2: #d2c1d7;                     /* on-surface-variant        */
+  --text-3: #9b8ba1;                     /* outline / faint           */
 
-  --accent: #8b7cf8;            /* violet                     */
-  --accent-strong: #a99df9;
-  --accent-soft: rgba(139, 124, 248, 0.16);
-  --accent-contrast: #ffffff;
+  --accent: #b026ff;                     /* kinetic purple            */
+  --accent-strong: #cf7dff;
+  --accent-soft: rgba(176, 38, 255, 0.14);
+  --accent-contrast: #fffdff;
 
-  --cyan: #4dd8e6;              /* secondary accent           */
-  --green: #34d399;
-  --amber: #fbbf24;
-  --red: #fb7185;
+  --cyan: #00f0ff;                       /* data cyan                 */
+  --green: #00f0ff;                      /* success feedback = cyan   */
+  --amber: #ffb77d;                      /* tertiary highlight        */
+  --red: #ff8c00;                        /* syntactic orange          */
 
-  --code-bg: #0d1128;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.25);
-  --shadow-2: 0 8px 40px rgba(0, 0, 0, 0.55);
-  --glow: 0 0 0 3px rgba(139, 124, 248, 0.22);
+  --code-bg: #0c0e12;                    /* obsidian editor           */
+  --code-fg: #e1e2e7;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 12px 48px rgba(0, 0, 0, 0.6);
+  --glow: 0 0 18px rgba(176, 38, 255, 0.32);      /* active glow      */
 }
 
-/* ── LIGHT ───────────────────────────────────────────────────────── */
+/* ── LIGHT ─────────────────────────────────────────────────────────
+   Brand-consistent adaptation; code panels stay obsidian in both.  */
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg-app: #f7f8fc;
-  --bg-sidebar: #eef0f8;
-  --bg-card: #ffffff;
-  --bg-inset: #f2f4fa;
-  --bg-hover: rgba(109, 91, 240, 0.06);
+  --bg-app: #f4f3f7;
+  --bg-sidebar: #ebe9f1;
+  --bg-card: rgba(255, 255, 255, 0.78);
+  --bg-inset: #eceaf1;
+  --bg-hover: rgba(112, 0, 168, 0.06);
 
-  --border: rgba(70, 80, 130, 0.14);
-  --border-strong: rgba(70, 80, 130, 0.30);
+  --border: rgba(46, 49, 52, 0.14);
+  --border-strong: rgba(46, 49, 52, 0.26);
+  --border-active: rgba(146, 0, 219, 0.38);
 
-  --text-1: #191d33;
-  --text-2: #565f85;
-  --text-3: #9aa1c0;
+  --text-1: #2e3134;
+  --text-2: #5a5361;
+  --text-3: #8d8494;
 
-  --accent: #6d5bf0;
-  --accent-strong: #5b48e8;
-  --accent-soft: rgba(109, 91, 240, 0.10);
+  --accent: #9200db;
+  --accent-strong: #7000a8;
+  --accent-soft: rgba(146, 0, 219, 0.10);
   --accent-contrast: #ffffff;
 
-  --cyan: #0ea5c4;
-  --green: #059669;
-  --amber: #b45309;
-  --red: #dc2646;
+  --cyan: #00798f;
+  --green: #00798f;
+  --amber: #b26000;
+  --red: #b45500;
 
-  --code-bg: #f2f4fa;
-  --shadow-1: 0 1px 2px rgba(25, 29, 51, 0.06), 0 4px 14px rgba(25, 29, 51, 0.05);
-  --shadow-2: 0 12px 44px rgba(25, 29, 51, 0.16);
-  --glow: 0 0 0 3px rgba(109, 91, 240, 0.18);
+  --code-bg: #0c0e12;
+  --code-fg: #e1e2e7;
+  --shadow-1: 0 1px 2px rgba(25, 29, 51, 0.08), 0 4px 14px rgba(25, 29, 51, 0.06);
+  --shadow-2: 0 12px 44px rgba(25, 29, 51, 0.18);
+  --glow: 0 0 16px rgba(146, 0, 219, 0.25);
 }
