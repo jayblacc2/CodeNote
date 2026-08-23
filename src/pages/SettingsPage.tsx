@@ -1,0 +1,229 @@
+import { useRef, useState } from 'react'
+import type { Settings, ThemeMode } from '../types'
+import { exportBackup, importBackup, storageStats, wipeAllData } from '../lib/storage'
+import { useToast } from '../components/toast'
+import { IconShield, IconEye, IconEyeOff, IconDownload, IconUpload, IconX, IconSun, IconMoon } from '../components/icons'
+import type { StoreApi } from '../hooks/useStore'
+
+interface Props {
+  store: StoreApi
+}
+
+type AiStatus =
+  | { state: 'idle' }
+  | { state: 'testing' }
+  | { state: 'ok'; message: string }
+  | { state: 'error'; message: string }
+
+const THEME_OPTIONS: { value: ThemeMode; label: string; swatch: string; icon?: 'sun' | 'moon' }[] = [
+  { value: 'system', label: 'System', swatch: 'sys' },
+  { value: 'dark', label: 'Dark', swatch: 'dark', icon: 'moon' },
+  { value: 'light', label: 'Light', swatch: 'light', icon: 'sun' },
+]
+
+export function SettingsPage({ store }: Props) {
+  const { settings, saveSettingsNow } = store
+  const toast = useToast()
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [showKey, setShowKey] = useState(false)
+  const [includeKey, setIncludeKey] = useState(false)
+  const [aiStatus, setAiStatus] = useState<AiStatus>({ state: 'idle' })
+  const [stats] = useState(() => storageStats())
+
+  const ai = settings.ai
+
+  const update = (patch: Partial<Settings>) => saveSettingsNow({ ...settings, ...patch })
+
+  const testConnection = async () => {
+    setAiStatus({ state: 'testing' })
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 12000)
+    try {
+      const res = await fetch(`${ai.baseUrl.replace(/\/+$/, '')}/models`, {
+        headers: { Authorization: `Bearer ${ai.apiKey.trim()}` },
+        signal: controller.signal,
+      })
+      if (!res.ok) {
+        setAiStatus({ state: 'error', message: res.status === 401 || res.status === 403 ? 'Invalid API key (HTTP 401)' : `HTTP ${res.status}` })
+        return
+      }
+      const data = await res.json()
+      const modelList: string[] = (data?.data ?? []).map((m: { id: string }) => m.id)
+      const hasModel = modelList.includes(ai.model)
+      setAiStatus({ state: 'ok', message: `Connected — ${hasModel ? 'model found' : `model "${ai.model}" not listed (${modelList.length} available)`}` })
+    } catch (err) {
+      setAiStatus({ state: 'error', message: err instanceof TypeError ? 'Network/CORS failure — check the Base URL and provider' : 'Connection failed' })
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  const onExport = () => {
+    exportBackup(includeKey)
+    toast('Backup downloaded', 'success')
+  }
+
+  const onImportFile = (file: File) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const ok = importBackup(String(reader.result ?? ''))
+      if (ok) {
+        toast('Backup restored — reloading…', 'success')
+        setTimeout(() => location.reload(), 900)
+      } else {
+        toast('Invalid backup file', 'error')
+      }
+    }
+    reader.readAsText(file)
+  }
+
+  const onWipe = () => {
+    if (!confirm('Delete ALL snippets, notes, history and settings? This cannot be undone.')) return
+    if (!confirm('This permanently erases everything stored in this browser. Continue?')) return
+    wipeAllData()
+    location.reload()
+  }
+
+  return (
+    <div className="page settings-wrap">
+      {/* ── Appearance ── */}
+      <section className="card settings-section">
+        <h2>Appearance</h2>
+        <p className="section-sub">Choose a theme tuned for comfortable long code-reading sessions. Persisted locally.</p>
+        <div className="theme-options">
+          {THEME_OPTIONS.map(o => (
+            <button
+              key={o.value}
+              className={`theme-option ${settings.theme.mode === o.value ? 'active' : ''}`}
+              onClick={() => update({ theme: { mode: o.value } })}
+            >
+              <span className={`theme-swatch ${o.swatch}`} />
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* ── AI ── */}
+      <section className="card settings-section">
+        <h2>AI Refactoring</h2>
+        <p className="section-sub">
+          Bring your own OpenAI-compatible API key. Requests go <strong>directly</strong> from this browser to the endpoint
+          you configure — no intermediate server ever sees your code or your key.
+        </p>
+
+        <div className="field">
+          <label htmlFor="ai-key">API key</label>
+          <div className="key-field">
+            <input
+              id="ai-key"
+              className="input mono"
+              type={showKey ? 'text' : 'password'}
+              value={ai.apiKey}
+              placeholder="sk-…"
+              autoComplete="off"
+              onChange={e => update({ ai: { ...ai, apiKey: e.target.value } })}
+            />
+            <button className="key-reveal" onClick={() => setShowKey(v => !v)} aria-label={showKey ? 'Hide key' : 'Show key'}>
+              {showKey ? <IconEyeOff size={14} /> : <IconEye size={14} />}
+            </button>
+          </div>
+          <span className="hint">Stored only in this browser's local storage. Never logged, never sent anywhere except your own AI requests.</span>
+        </div>
+
+        <div className="field">
+          <label htmlFor="ai-url">Base URL (OpenAI-compatible)</label>
+          <input
+            id="ai-url"
+            className="input mono"
+            value={ai.baseUrl}
+            placeholder="https://api.openai.com/v1"
+            onChange={e => update({ ai: { ...ai, baseUrl: e.target.value } })}
+          />
+          <span className="hint">
+            Works with OpenAI, Azure OpenAI, Ollama, LM Studio, OpenRouter, Groq, local servers… any <code className="mono">/chat/completions</code> endpoint.
+          </span>
+        </div>
+
+        <div className="field">
+          <label htmlFor="ai-model">Model</label>
+          <input
+            id="ai-model"
+            className="input mono"
+            value={ai.model}
+            placeholder="gpt-4o-mini"
+            onChange={e => update({ ai: { ...ai, model: e.target.value } })}
+          />
+        </div>
+
+        <div className="ai-actions">
+          <button className="btn btn-secondary" onClick={testConnection} disabled={aiStatus.state === 'testing' || !ai.apiKey.trim()}>
+            {aiStatus.state === 'testing' ? <span className="ai-spinner" /> : null}
+            {aiStatus.state === 'testing' ? 'Testing…' : 'Test connection'}
+          </button>
+        </div>
+        {(aiStatus.state === 'ok' || aiStatus.state === 'error') && (
+          <div className="status-row">
+            <span className={`status-dot ${aiStatus.state}`} />
+            <span>{aiStatus.message}</span>
+          </div>
+        )}
+
+        <div className="privacy-note">
+          <IconShield size={16} />
+          <span>
+            Privacy guarantee: the AI module is the <em>only</em> code path in this app that makes a network request.
+            When you click <strong>Refactor with AI</strong>, your snippet is sent straight to{' '}
+            <code className="mono">{ai.baseUrl || 'your endpoint'}</code> with your key. No analytics, no telemetry, no third parties.
+          </span>
+        </div>
+      </section>
+
+      {/* ── Data & backup ── */}
+      <section className="card settings-section">
+        <h2>Data & Backup</h2>
+        <p className="section-sub">Everything lives in your browser's local storage. Export regularly as a safety net.</p>
+
+        <div className="stats-grid">
+          <div className="stat-box"><div className="stat-num">{stats.snippetCount}</div><div className="stat-label">Snippets</div></div>
+          <div className="stat-box"><div className="stat-num">{stats.versionCount}</div><div className="stat-label">Versions</div></div>
+          <div className="stat-box"><div className="stat-num">{(stats.bytes / 1024).toFixed(1)} KB</div><div className="stat-label">Stored</div></div>
+        </div>
+
+        <label className="checkbox-row" style={{ marginBottom: 14 }}>
+          <input type="checkbox" checked={includeKey} onChange={e => setIncludeKey(e.target.checked)} />
+          Include API key in backup file (off by default for safety)
+        </label>
+
+        <div className="ai-actions">
+          <button className="btn btn-secondary" onClick={onExport}><IconDownload size={15} /> Export backup</button>
+          <button className="btn btn-secondary" onClick={() => fileRef.current?.click()}><IconUpload size={15} /> Import backup</button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json"
+            style={{ display: 'none' }}
+            onChange={e => {
+              const f = e.target.files?.[0]
+              if (f) onImportFile(f)
+              e.target.value = ''
+            }}
+          />
+        </div>
+      </section>
+
+      {/* ── Danger zone ── */}
+      <section className="card settings-section danger-zone">
+        <h2>Danger Zone</h2>
+        <p className="section-sub">Irreversible actions. Consider exporting a backup first.</p>
+        <div className="ai-actions">
+          <button className="btn btn-danger" onClick={onWipe}><IconX size={15} /> Erase all data</button>
+        </div>
+      </section>
+
+      <p className="muted" style={{ fontSize: 12, textAlign: 'center', marginTop: 24 }}>
+        CodeNote · 100% local-first · <IconSun size={12} /> / <IconMoon size={12} /> themes persist automatically
+      </p>
+    </div>
+  )
+}

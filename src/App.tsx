@@ -1,0 +1,122 @@
+import { useCallback, useEffect, useState } from 'react'
+import { useStore } from './hooks/useStore'
+import { LibraryPage } from './pages/LibraryPage'
+import { EditorPage } from './pages/EditorPage'
+import { SettingsPage } from './pages/SettingsPage'
+import { useToast } from './components/toast'
+import { IconPlus, IconSettings, IconSun, IconMoon } from './components/icons'
+
+type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' }
+
+function parseRoute(): Route {
+  const hash = window.location.hash.replace(/^#\/?/, '')
+  if (hash.startsWith('editor/')) return { name: 'editor', id: hash.slice('editor/'.length) }
+  if (hash.startsWith('settings')) return { name: 'settings' }
+  return { name: 'library' }
+}
+
+export function App() {
+  const store = useStore()
+  const toast = useToast()
+  const [route, setRoute] = useState<Route>(() => parseRoute())
+
+  // Hash routing
+  useEffect(() => {
+    const onHash = () => setRoute(parseRoute())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  const navigate = useCallback((r: Route) => {
+    if (r.name === 'editor') window.location.hash = `#/editor/${r.id}`
+    else if (r.name === 'settings') window.location.hash = '#/settings'
+    else window.location.hash = '#/'
+    setRoute(r)
+  }, [])
+
+  // Theme application (also responds to system changes)
+  useEffect(() => {
+    const apply = () => {
+      const m = store.settings.theme.mode
+      const dark = m === 'dark' || (m === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
+    }
+    apply()
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [store.settings.theme.mode])
+
+  // Global shortcut: N → new snippet
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = document.activeElement
+      const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')
+      if (e.key.toLowerCase() === 'n' && !typing && !e.metaKey && !e.ctrlKey) {
+        if (route.name !== 'settings') {
+          const s = store.createNewSnippet()
+          navigate({ name: 'editor', id: s.id })
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [route.name, store, navigate])
+
+  const toggleTheme = () => {
+    const mode = store.settings.theme.mode
+    const dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    store.saveSettingsNow({ ...store.settings, theme: { mode: dark ? 'light' : 'dark' } })
+  }
+
+  const darkNow = (() => {
+    const m = store.settings.theme.mode
+    return m === 'dark' || (m === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  })()
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="brand">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden>
+            <rect width="64" height="64" rx="14" fill="#0b0e1a" />
+            <path d="M24 20 L12 32 L24 44" stroke="#8b7cf8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M40 20 L52 32 L40 44" stroke="#4dd8e6" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span className="brand-name">CodeNote</span>
+        </div>
+        <nav className="nav-tabs" aria-label="Main">
+          <button className={`nav-tab ${route.name === 'library' ? 'active' : ''}`} onClick={() => route.name !== 'library' && navigate({ name: 'library' })}>
+            Library
+          </button>
+          <button className={`nav-tab ${route.name === 'settings' ? 'active' : ''}`} onClick={() => route.name !== 'settings' && navigate({ name: 'settings' })}>
+            Settings
+          </button>
+        </nav>
+        <div className="topbar-spacer" />
+        {route.name !== 'settings' && (
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              const s = store.createNewSnippet()
+              navigate({ name: 'editor', id: s.id })
+            }}
+          >
+            <IconPlus size={15} /> <span className="label">New</span>
+          </button>
+        )}
+        <button className="icon-btn" onClick={toggleTheme} title="Toggle light / dark" aria-label="Toggle theme">
+          {darkNow ? <IconSun size={17} /> : <IconMoon size={17} />}
+        </button>
+      </header>
+
+      {route.name === 'library' && (
+        <LibraryPage store={store} onOpen={id => navigate({ name: 'editor', id })} />
+      )}
+      {route.name === 'editor' && (
+        <EditorPage id={route.id} store={store} onBack={() => navigate({ name: 'library' })} />
+      )}
+      {route.name === 'settings' && <SettingsPage store={store} />}
+    </div>
+  )
+}
