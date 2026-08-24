@@ -86,11 +86,12 @@ export function LibraryPage({ store, onOpen }: Props) {
           <input
             ref={searchRef}
             className="search-input"
-            placeholder="Search title, notes, code…  ( / )"
+            placeholder="Search title, notes, code…"
             value={query}
             onChange={e => setQuery(e.target.value)}
             aria-label="Search snippets"
           />
+          <kbd className="search-kbd" aria-hidden="true">/</kbd>
         </div>
       </div>
 
@@ -206,7 +207,7 @@ export function LibraryPage({ store, onOpen }: Props) {
                   Add notes to turn it into a learning resource.
                 </p>
                 <button className="btn btn-primary" onClick={createNew}><IconPlus size={15} /> Create your first snippet</button>
-                <p className="muted" style={{ fontSize: 12 }}>
+                <p className="muted" style={{ fontSize: 12 }} aria-hidden="true">
                   Press <kbd>N</kbd> to create a new snippet · <kbd>/</kbd> to search
                 </p>
               </>

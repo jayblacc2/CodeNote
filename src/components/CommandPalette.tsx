@@ -60,6 +60,7 @@ export function CommandPalette({ store, open, onChange, navigate, toggleTheme, d
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
 
   const snippets = useMemo(() => Object.values(store.snippets), [store.snippets])
 
@@ -126,13 +127,16 @@ export function CommandPalette({ store, open, onChange, navigate, toggleTheme, d
     return [...matchedActions, ...matchedSnippets]
   }, [actions, snippets, query, navigate])
 
-  // Reset transient state each time the palette opens
+  // Reset transient state each time the palette opens; remember the
+  // element that had focus so closing can hand it back (focus restore)
   useEffect(() => {
     if (open) {
+      const prev = document.activeElement as HTMLElement | null
       setQuery('')
       setActive(0)
       // Focus after mount paint so autofocus wins over the opening click
       requestAnimationFrame(() => inputRef.current?.focus())
+      return () => prev?.focus?.()
     }
   }, [open])
 
@@ -189,6 +193,27 @@ export function CommandPalette({ store, open, onChange, navigate, toggleTheme, d
     }
   }
 
+  // Trap Tab inside the dialog so the overlay can never be bypassed
+  const trapTab = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Tab') return
+    const panel = panelRef.current
+    if (!panel) return
+    const focusables = Array.from(
+      panel.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+    )
+    if (focusables.length === 0) return
+    const first = focusables[0]
+    const last = focusables[focusables.length - 1]
+    const activeEl = document.activeElement
+    if (e.shiftKey && (activeEl === first || activeEl === panel)) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && activeEl === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
+
   if (!open) return null
 
   let idx = -1
@@ -231,6 +256,8 @@ export function CommandPalette({ store, open, onChange, navigate, toggleTheme, d
     <div className="cmdk-backdrop" onClick={() => onChange(false)}>
       <div
         className="cmdk-panel"
+        ref={panelRef}
+        onKeyDown={trapTab}
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"

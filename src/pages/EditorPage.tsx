@@ -97,6 +97,7 @@ export function EditorPage({ id, store, onBack }: Props) {
   if (!snippet) {
     return (
       <div className="page">
+        <h1 className="sr-only">Editor</h1>
         <div className="empty-state">
           <h3>Snippet not found</h3>
           <button className="btn btn-secondary" onClick={onBack}><IconArrowLeft size={15} /> Back to library</button>
@@ -173,6 +174,7 @@ export function EditorPage({ id, store, onBack }: Props) {
 
   return (
     <div className="page">
+      <h1 className="sr-only">Editor</h1>
       {/* ── Topbar ── */}
       <div className="editor-topbar">
         <button className="btn btn-ghost editor-back" onClick={onBack}>

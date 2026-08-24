@@ -93,6 +93,7 @@ export function SettingsPage({ store }: Props) {
 
   return (
     <div className="page settings-wrap">
+      <h1 className="sr-only">Settings</h1>
       {/* ── Appearance ── */}
       <section className="card settings-section">
         <h2>Appearance</h2>

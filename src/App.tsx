@@ -78,7 +78,7 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
+      <header className="topbar" aria-label="CodeNote">
         <div className="brand">
           <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden>
             <rect width="64" height="64" rx="12" fill="#0c0e12" />

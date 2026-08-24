@@ -102,6 +102,19 @@ textarea { resize: vertical; }
 .icon-btn:hover { background: var(--bg-hover); color: var(--text-1); }
 .icon-btn.active { background: var(--accent-soft); color: var(--accent); }
 
+/* Screen-reader-only utility: visually hidden but announced */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -536,5 +549,16 @@ textarea { resize: vertical; }
      empty-state CTA (also .btn-primary) keeps its label via .topbar scope */
   .topbar .btn-primary { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .topbar .btn-primary .label { display: none; }
-  .brand span.brand-name { display: none; }
+  .brand .brand-name { margin: 0; line-height: 1; display: none; }
+
+  /* iOS Safari auto-zooms any focused form field whose font is <16px.
+     Force mobile form controls to 16px so taps don't zoom the layout. */
+  .search-input,
+  .title-input,
+  .code-textarea,
+  .notes-textarea,
+  .cmdk-input,
+  .field input,
+  .field select,
+  .field textarea { font-size: 16px; }
 }
