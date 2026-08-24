@@ -74,6 +74,9 @@ textarea { resize: vertical; }
 .nav-tabs { display: flex; gap: 4px; margin-left: 6px; }
 
 .nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 7px 14px;
   border-radius: var(--r-sm);
   font-size: 13px;
@@ -523,6 +526,7 @@ textarea { resize: vertical; }
 }
 
 @media (max-width: 640px) {
-  .nav-tab { padding: 6px 11px; font-size: 12.5px; }
+  .nav-tab { padding: 6px 9px; }
+  .nav-tab .nav-tab-label { display: none; }
   .brand span.brand-name { display: none; }
 }

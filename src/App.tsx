@@ -5,7 +5,7 @@ import { EditorPage } from './pages/EditorPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { useToast } from './components/toast'
 import { CommandPalette, MOD_KEY } from './components/CommandPalette'
-import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand } from './components/icons'
+import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand, IconLibrary } from './components/icons'
 
 export type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' }
 
@@ -88,11 +88,23 @@ export function App() {
           <span className="brand-name">CodeNote</span>
         </div>
         <nav className="nav-tabs" aria-label="Main">
-          <button className={`nav-tab ${route.name === 'library' ? 'active' : ''}`} onClick={() => route.name !== 'library' && navigate({ name: 'library' })}>
-            Library
+          <button
+            className={`nav-tab ${route.name === 'library' ? 'active' : ''}`}
+            onClick={() => route.name !== 'library' && navigate({ name: 'library' })}
+            aria-label="Library"
+            title="Library"
+          >
+            <IconLibrary size={15} />
+            <span className="nav-tab-label">Library</span>
           </button>
-          <button className={`nav-tab ${route.name === 'settings' ? 'active' : ''}`} onClick={() => route.name !== 'settings' && navigate({ name: 'settings' })}>
-            Settings
+          <button
+            className={`nav-tab ${route.name === 'settings' ? 'active' : ''}`}
+            onClick={() => route.name !== 'settings' && navigate({ name: 'settings' })}
+            aria-label="Settings"
+            title="Settings"
+          >
+            <IconSettings size={15} />
+            <span className="nav-tab-label">Settings</span>
           </button>
         </nav>
         <div className="topbar-spacer" />

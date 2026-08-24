@@ -92,9 +92,6 @@ export function LibraryPage({ store, onOpen }: Props) {
             aria-label="Search snippets"
           />
         </div>
-        <button className="btn btn-primary" onClick={createNew}>
-          <IconPlus size={15} /> <span className="label">New snippet</span>
-        </button>
       </div>
 
       {/* Filters */}

@@ -90,6 +90,10 @@ export const IconArrowUpDown = (p: P) => (
   <svg {...base(p)}><path d="m7 15 5 5 5-5M7 9l5-5 5 5" /></svg>
 )
 
+export const IconLibrary = (p: P) => (
+  <svg {...base(p)}><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></svg>
+)
+
 export const IconCommand = (p: P) => (
   <svg {...base(p)}><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" /></svg>
 )
