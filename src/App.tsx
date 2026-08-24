@@ -124,6 +124,8 @@ export function App() {
               const s = store.createNewSnippet()
               navigate({ name: 'editor', id: s.id })
             }}
+            aria-label="New snippet"
+            title="New snippet"
           >
             <IconPlus size={15} /> <span className="label">New</span>
           </button>

@@ -526,7 +526,15 @@ textarea { resize: vertical; }
 }
 
 @media (max-width: 640px) {
-  .nav-tab { padding: 6px 9px; }
+  /* Icon-only tabs: enforce a 44px touch target (HIG/Material minimum)
+     while the visual glyph stays 15px. Hit area, not artwork, grows. */
+  .nav-tab { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .nav-tab .nav-tab-label { display: none; }
+  .cmdk-trigger .cmdk-key { display: none; }
+  .cmdk-trigger { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  /* Topbar "New" collapses to an icon-only 44px target; the library
+     empty-state CTA (also .btn-primary) keeps its label via .topbar scope */
+  .topbar .btn-primary { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .topbar .btn-primary .label { display: none; }
   .brand span.brand-name { display: none; }
 }
