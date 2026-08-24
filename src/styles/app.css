@@ -188,8 +188,43 @@
   margin: 4px 0 2px;
 }
 
-/* ── Empty state illustration + CTA glow ─────────────────────────── */
+/* Sort control */
+.sort-wrap { display: inline-flex; align-items: center; gap: 5px; color: var(--text-3); }
+.sort-select { padding-left: 6px; }
 
+/* Active filter pills in "No matches" */
+.active-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+.pill-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  margin-left: 1px;
+}
+.pill-x:hover { color: var(--text-1); background: var(--bg-hover); }
+
+/* ── Empty state illustration + CTA glow ─────────────────────────── */
 .empty-illustration {
   position: relative;
   width: 100%;
@@ -243,6 +278,46 @@
 .editor-meta-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; font-size: 12.5px; color: var(--text-3); }
 .editor-meta-row .dot { opacity: 0.5; }
 
+/* Language control in the Code panel header */
+.lang-mini {
+  padding: 4px 8px;
+  font-size: 11.5px;
+  border-radius: var(--r-sm);
+  background: var(--bg-inset);
+  border-color: var(--border);
+}
+.lang-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.lang-chip.auto {
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 10%, transparent);
+  border-color: color-mix(in srgb, var(--cyan) 32%, transparent);
+}
+.lang-chip.manual { color: var(--text-3); background: var(--bg-inset); }
+.caption { font-size: 11.5px; letter-spacing: 0.02em; }
+
+/* Lock every control in a section-header row to one height so chips,
+   selects and tab pills sit flush regardless of intrinsic sizing.
+   Also strip .panel-title's stacked-heading bottom margin here — flex
+   centers the margin box, which pushed titles off optical center. */
+.code-section-head { --ctl-h: 28px; }
+.code-section-head .panel-title { margin: 0; }
+.code-section-head .lang-mini,
+.code-section-head .lang-chip { height: var(--ctl-h); padding-top: 0; padding-bottom: 0; }
+.code-section-head .notes-tabs { height: var(--ctl-h); box-sizing: border-box; }
+.code-section-head .notes-tab { display: inline-flex; align-items: center; }
+
 .code-section { position: relative; margin-bottom: 18px; }
 .code-section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
 
@@ -284,7 +359,7 @@
 
 /* Notes */
 .notes-section { margin-bottom: 18px; }
-.notes-tabs { display: inline-flex; gap: 2px; background: var(--bg-inset); border-radius: var(--r-md); padding: 3px; margin-bottom: 10px; }
+.notes-tabs { display: inline-flex; align-items: center; gap: 2px; background: var(--bg-inset); border-radius: var(--r-md); padding: 3px; }
 .notes-tab {
   padding: 5px 12px;
   border-radius: var(--r-sm);

@@ -4,9 +4,10 @@ import { LibraryPage } from './pages/LibraryPage'
 import { EditorPage } from './pages/EditorPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { useToast } from './components/toast'
-import { IconPlus, IconSettings, IconSun, IconMoon } from './components/icons'
+import { CommandPalette, MOD_KEY } from './components/CommandPalette'
+import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand } from './components/icons'
 
-type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' }
+export type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' }
 
 function parseRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, '')
@@ -19,6 +20,7 @@ export function App() {
   const store = useStore()
   const toast = useToast()
   const [route, setRoute] = useState<Route>(() => parseRoute())
+  const [cmdkOpen, setCmdkOpen] = useState(false)
 
   // Hash routing
   useEffect(() => {
@@ -94,6 +96,15 @@ export function App() {
           </button>
         </nav>
         <div className="topbar-spacer" />
+        <button
+          className="cmdk-trigger"
+          onClick={() => setCmdkOpen(true)}
+          title="Command palette"
+          aria-label="Open command palette"
+        >
+          <IconCommand size={14} />
+          <span className="cmdk-key">{MOD_KEY} K</span>
+        </button>
         {route.name !== 'settings' && (
           <button
             className="btn btn-primary"
@@ -110,13 +121,24 @@ export function App() {
         </button>
       </header>
 
-      {route.name === 'library' && (
-        <LibraryPage store={store} onOpen={id => navigate({ name: 'editor', id })} />
-      )}
-      {route.name === 'editor' && (
-        <EditorPage id={route.id} store={store} onBack={() => navigate({ name: 'library' })} />
-      )}
-      {route.name === 'settings' && <SettingsPage store={store} />}
+      <div className="route-fade" key={`${route.name}:${route.name === 'editor' ? route.id : ''}`}>
+        {route.name === 'library' && (
+          <LibraryPage store={store} onOpen={id => navigate({ name: 'editor', id })} />
+        )}
+        {route.name === 'editor' && (
+          <EditorPage id={route.id} store={store} onBack={() => navigate({ name: 'library' })} />
+        )}
+        {route.name === 'settings' && <SettingsPage store={store} />}
+      </div>
+
+      <CommandPalette
+        store={store}
+        open={cmdkOpen}
+        onChange={setCmdkOpen}
+        navigate={navigate}
+        toggleTheme={toggleTheme}
+        darkNow={darkNow}
+      />
     </div>
   )
 }

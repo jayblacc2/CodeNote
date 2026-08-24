@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Snippet } from '../types'
 import { SnippetCard } from '../components/SnippetCard'
 import { LANGUAGES } from '../lib/languages'
-import { IconSearch, IconPlus, IconStar } from '../components/icons'
+import { IconSearch, IconPlus, IconStar, IconArrowUpDown, IconX } from '../components/icons'
 import type { StoreApi } from '../hooks/useStore'
 
 type SortKey = 'updated' | 'created' | 'title' | 'favorite'
@@ -20,7 +20,12 @@ export function LibraryPage({ store, onOpen }: Props) {
   const [favOnly, setFavOnly] = useState(false)
   const [sort, setSort] = useState<SortKey>('updated')
 
-  // Focus search with "/"
+  const createNew = () => {
+    const s = store.createNewSnippet()
+    onOpen(s.id)
+  }
+
+  // Focus search with "/" (N is handled globally in App)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = document.activeElement
@@ -70,11 +75,6 @@ export function LibraryPage({ store, onOpen }: Props) {
   const rest = filtered.filter(s => !s.favorite)
   const pinnedVisible = favorites.length > 0 && (sort === 'updated' || sort === 'created')
 
-  const createNew = () => {
-    const s = store.createNewSnippet()
-    onOpen(s.id)
-  }
-
   return (
     <div className="page">
       <div className="library-head">
@@ -117,17 +117,20 @@ export function LibraryPage({ store, onOpen }: Props) {
             <option key={l.value} value={l.value}>{l.label}</option>
           ))}
         </select>
-        <select
-          className="select-mini"
-          value={sort}
-          onChange={e => setSort(e.target.value as SortKey)}
-          aria-label="Sort snippets"
-        >
-          <option value="updated">Recently edited</option>
-          <option value="created">Recently created</option>
-          <option value="favorite">Pinned first</option>
-          <option value="title">Title A–Z</option>
-        </select>
+        <span className="sort-wrap">
+          <IconArrowUpDown size={13} />
+          <select
+            className="select-mini sort-select"
+            value={sort}
+            onChange={e => setSort(e.target.value as SortKey)}
+            aria-label="Sort snippets"
+          >
+            <option value="updated">Recently edited</option>
+            <option value="created">Recently created</option>
+            <option value="favorite">Pinned first</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </span>
         {[...tagCounts.entries()].sort((a, b) => b[1] - a[1]).map(([tag, count]) => (
           <button
             key={tag}
@@ -213,9 +216,25 @@ export function LibraryPage({ store, onOpen }: Props) {
             ) : (
               <>
                 <h3>No matches</h3>
-                <p>Nothing matches your current filters. Try clearing the search or tag filter.</p>
+                <p>Nothing matches your current filters.</p>
+                <div className="active-filter-bar">
+                  {query && (
+                    <span className="filter-pill">
+                      <IconSearch size={11} /> "{query}" <button className="pill-x" onClick={() => setQuery('')} title="Clear search" aria-label="Clear search"><IconX size={11} /></button>
+                    </span>
+                  )}
+                  {favOnly && (
+                    <span className="filter-pill"><IconStar size={11} filled /> Pinned <button className="pill-x" onClick={() => setFavOnly(false)} title="Unpin filter" aria-label="Unpin filter"><IconX size={11} /></button></span>
+                  )}
+                  {langFilter !== 'all' && (
+                    <span className="filter-pill">{LANGUAGES.find(l => l.value === langFilter)?.label ?? langFilter} <button className="pill-x" onClick={() => setLangFilter('all')} title="Remove language filter" aria-label="Remove language filter"><IconX size={11} /></button></span>
+                  )}
+                  {tagFilter !== 'all' && (
+                    <span className="filter-pill">#{tagFilter} <button className="pill-x" onClick={() => setTagFilter('all')} title="Remove tag filter" aria-label="Remove tag filter"><IconX size={11} /></button></span>
+                  )}
+                </div>
                 <button className="btn btn-secondary" onClick={() => { setQuery(''); setTagFilter('all'); setLangFilter('all'); setFavOnly(false) }}>
-                  Clear all filters
+                  <IconX size={14} /> Clear all filters
                 </button>
               </>
             )}

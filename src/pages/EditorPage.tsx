@@ -192,7 +192,7 @@ export function EditorPage({ id, store, onBack }: Props) {
       <input
         className="title-input"
         value={snippet.title}
-        placeholder="Snippet title (required)"
+        placeholder="Untitled snippet"
         onChange={e => mutate({ title: e.target.value })}
         onBlur={commitNow}
         aria-label="Snippet title"
@@ -206,18 +206,6 @@ export function EditorPage({ id, store, onBack }: Props) {
         <span>Created {timeAgo(snippet.createdAt)}</span>
         <span className="dot">·</span>
         <span>Edited {timeAgo(snippet.updatedAt)}</span>
-        <span className="dot">·</span>
-        <label className="select-label">
-          Language:
-          <select
-            className="select-mini"
-            value={snippet.language}
-            onChange={e => onLanguageSelect(e.target.value)}
-            aria-label="Programming language"
-          >
-            {LANGUAGES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
-          </select>
-        </label>
         <button
           className={`fav-btn ${snippet.favorite ? 'on' : ''}`}
           onClick={() => store.toggleFavorite(snippet.id)}
@@ -289,12 +277,26 @@ export function EditorPage({ id, store, onBack }: Props) {
       <div className="code-section">
         <div className="code-section-head">
           <span className="panel-title">Code</span>
+          <select
+            className="select-mini lang-mini"
+            value={snippet.language}
+            onChange={e => onLanguageSelect(e.target.value)}
+            aria-label="Syntax highlighting language"
+            title="Language used for syntax highlighting"
+          >
+            {LANGUAGES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+          </select>
+          {snippet.languageConfirmed ? (
+            <span className="lang-chip manual" title="You chose this language — it stays fixed unless changed">manual</span>
+          ) : (
+            <span className="lang-chip auto" title="Guessed automatically from the code — pick a language above to set it manually">auto-detect</span>
+          )}
           <span className="notes-tabs">
             <button className={`notes-tab ${!showCodePreview ? 'active' : ''}`} onClick={() => setShowCodePreview(false)}>Edit</button>
             <button className={`notes-tab ${showCodePreview ? 'active' : ''}`} onClick={() => setShowCodePreview(true)}>Preview</button>
           </span>
           <span className="spacer" />
-          <span className="muted" style={{ fontSize: 11.5 }}>{snippet.code.split('\n').length} lines · auto-detected: {snippet.languageConfirmed ? 'fixed' : 'yes'}</span>
+          <span className="muted caption">{snippet.code.split('\n').length} lines</span>
         </div>
         {showCodePreview ? (
           <CodeBlock code={snippet.code} language={normalizeLang(snippet.language)} maxHeight={520} />
