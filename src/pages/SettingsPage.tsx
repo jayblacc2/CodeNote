@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import type { Settings, ThemeMode } from '../types'
+import type { Settings, ThemeMode, PomodoroSettings } from '../types'
+import { DEFAULT_SETTINGS } from '../types'
 import { exportBackup, importBackup, storageStats, wipeAllData } from '../lib/storage'
 import { useToast } from '../components/toast'
 import { useConfirm } from '../components/confirm'
@@ -33,8 +34,14 @@ export function SettingsPage({ store }: Props) {
   const [stats] = useState(() => storageStats())
 
   const ai = settings.ai
+  const pm = { ...DEFAULT_SETTINGS.pomodoro, ...settings.pomodoro }
 
   const update = (patch: Partial<Settings>) => saveSettingsNow({ ...settings, ...patch })
+
+  // Number inputs emit strings; normalize to a sane integer range
+  const clamp = (v: string) => Math.max(1, parseInt(v, 10) || 1)
+  const updatePomodoro = (patch: Partial<PomodoroSettings>) =>
+    saveSettingsNow({ ...settings, pomodoro: { ...pm, ...patch } })
 
   const testConnection = async () => {
     setAiStatus({ state: 'testing' })
@@ -211,6 +218,73 @@ export function SettingsPage({ store }: Props) {
             <code className="mono">{ai.baseUrl || 'your endpoint'}</code> with your key. No analytics, no telemetry, no third parties.
           </span>
         </div>
+      </section>
+
+      {/* ── Pomodoro ── */}
+      <section className="card settings-section">
+        <h2>Pomodoro Focus</h2>
+        <p className="section-sub">Structure deep-focus work: a countdown lives in the topbar and chimes when a phase ends.</p>
+
+        <div className="pomo-settings-grid">
+          <div className="field">
+            <label htmlFor="pomo-focus">Focus (min)</label>
+            <input
+              id="pomo-focus"
+              className="input"
+              type="number"
+              min={1}
+              max={180}
+              value={pm.focusMin}
+              onChange={e => updatePomodoro({ focusMin: clamp(e.target.value) })}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="pomo-short">Short break (min)</label>
+            <input
+              id="pomo-short"
+              className="input"
+              type="number"
+              min={1}
+              max={60}
+              value={pm.shortMin}
+              onChange={e => updatePomodoro({ shortMin: clamp(e.target.value) })}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="pomo-long">Long break (min)</label>
+            <input
+              id="pomo-long"
+              className="input"
+              type="number"
+              min={1}
+              max={120}
+              value={pm.longMin}
+              onChange={e => updatePomodoro({ longMin: clamp(e.target.value) })}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="pomo-cycle">Focus sessions per cycle</label>
+            <input
+              id="pomo-cycle"
+              className="input"
+              type="number"
+              min={1}
+              max={12}
+              value={pm.sessionsBeforeLong}
+              onChange={e => updatePomodoro({ sessionsBeforeLong: clamp(e.target.value) })}
+            />
+          </div>
+        </div>
+
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={pm.autoStartNext}
+            onChange={e => updatePomodoro({ autoStartNext: e.target.checked })}
+          />
+          Automatically start the next phase when a timer completes
+        </label>
+        <span className="hint">Tip: press <kbd>Ctrl/⌘</kbd>+<kbd>P</kbd> in the topbar to open the timer controls.</span>
       </section>
 
       {/* ── Data & backup ── */}

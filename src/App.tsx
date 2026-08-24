@@ -5,6 +5,8 @@ import { EditorPage } from './pages/EditorPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { useToast } from './components/toast'
 import { CommandPalette, MOD_KEY } from './components/CommandPalette'
+import { PomodoroTimer } from './components/PomodoroTimer'
+import { usePomodoro } from './hooks/usePomodoro'
 import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand, IconLibrary } from './components/icons'
 
 export type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' }
@@ -21,6 +23,7 @@ export function App() {
   const toast = useToast()
   const [route, setRoute] = useState<Route>(() => parseRoute())
   const [cmdkOpen, setCmdkOpen] = useState(false)
+  const pomodoro = usePomodoro(store.settings.pomodoro)
 
   // Hash routing
   useEffect(() => {
@@ -117,6 +120,7 @@ export function App() {
           <IconCommand size={14} />
           <span className="cmdk-key">{MOD_KEY} K</span>
         </button>
+        <PomodoroTimer timer={pomodoro} sessionsBeforeLong={store.settings.pomodoro.sessionsBeforeLong} />
         {route.name !== 'settings' && (
           <button
             className="btn btn-primary"
@@ -152,6 +156,7 @@ export function App() {
         navigate={navigate}
         toggleTheme={toggleTheme}
         darkNow={darkNow}
+        pomodoro={pomodoro}
       />
     </div>
   )

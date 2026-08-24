@@ -417,6 +417,60 @@ textarea { resize: vertical; }
 .cmdk-trigger:hover { color: var(--text-1); border-color: var(--accent); box-shadow: var(--glow); }
 .cmdk-key { letter-spacing: 0.04em; opacity: 0.85; }
 
+/* ── Pomodoro widget ─────────────────────────────────────────────────── */
+
+.pomo-wrap { position: relative; display: flex; align-items: center; gap: 4px; }
+.pomo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-1);
+  cursor: pointer;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.pomo-pill:hover { border-color: var(--accent); box-shadow: var(--glow); color: var(--text-1); }
+.pomo-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+  text-align: center;
+}
+.pomo-more { width: 30px; height: 32px; border-radius: var(--r-sm); }
+.pomo-more svg { transition: transform 0.16s var(--ease); }
+
+.pomo-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 244px;
+  z-index: 72;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  animation: cmdk-in 0.14s var(--ease);
+}
+.pomo-panel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.pomo-phase { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; }
+.pomo-caption { font-size: 11px; color: var(--text-3); }
+.pomo-dots { display: flex; gap: 6px; margin: 0 0 12px; }
+.pomo-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--border-strong); transition: background 0.2s var(--ease); }
+.pomo-dot.done { background: var(--accent); }
+.pomo-dot.current { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+.pomo-actions { display: flex; gap: 6px; }
+.pomo-actions .btn { flex: 1; justify-content: center; }
+.pomo-footer { margin-top: 12px; font-size: 11px; color: var(--text-3); text-align: center; }
+
 .cmdk-backdrop {
   position: fixed;
   inset: 0;
@@ -539,12 +593,17 @@ textarea { resize: vertical; }
 }
 
 @media (max-width: 640px) {
+  .topbar { gap: 6px; padding: 8px 10px; }
   /* Icon-only tabs: enforce a 44px touch target (HIG/Material minimum)
      while the visual glyph stays 15px. Hit area, not artwork, grows. */
   .nav-tab { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .nav-tab .nav-tab-label { display: none; }
   .cmdk-trigger .cmdk-key { display: none; }
   .cmdk-trigger { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  /* Pomodoro collapses to an icon-only 44px target (ring + chevron) */
+  .pomo-pill { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .pomo-pill .pomo-time { display: none; }
+  .pomo-more { width: 44px; height: 44px; }
   /* Topbar "New" collapses to an icon-only 44px target; the library
      empty-state CTA (also .btn-primary) keeps its label via .topbar scope */
   .topbar .btn-primary { width: 44px; height: 44px; padding: 0; justify-content: center; }

@@ -108,3 +108,12 @@ export const IconMonitor = (p: P) => (
 export const IconLock = (p: P) => (
   <svg {...base(p)}><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
 )
+export const IconTimer = (p: P) => (
+  <svg {...base(p)}><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></svg>
+)
+export const IconRotateCcw = (p: P) => (
+  <svg {...base(p)}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+)
+export const IconSkipForward = (p: P) => (
+  <svg {...base(p)}><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" /></svg>
+)

@@ -25,6 +25,14 @@ export interface SnippetVersion {
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
+export interface PomodoroSettings {
+  focusMin: number
+  shortMin: number
+  longMin: number
+  sessionsBeforeLong: number
+  autoStartNext: boolean
+}
+
 export interface Settings {
   theme: { mode: ThemeMode }
   ai: {
@@ -32,6 +40,7 @@ export interface Settings {
     baseUrl: string
     model: string
   }
+  pomodoro: PomodoroSettings
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,5 +49,12 @@ export const DEFAULT_SETTINGS: Settings = {
     apiKey: '',
     baseUrl: 'https://api.openai.com/v1',
     model: 'gpt-4o-mini',
+  },
+  pomodoro: {
+    focusMin: 25,
+    shortMin: 5,
+    longMin: 15,
+    sessionsBeforeLong: 4,
+    autoStartNext: true,
   },
 }

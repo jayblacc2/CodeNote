@@ -693,6 +693,13 @@
 .danger-zone { border-color: var(--red); }
 .danger-zone h2 { color: var(--red); }
 
+.pomo-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
 .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
 .stat-box { background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px; text-align: center; }
 .stat-num { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }

@@ -24,7 +24,10 @@ import {
   IconSun,
   IconMoon,
   IconCommand,
+  IconTimer,
+  IconRotateCcw,
 } from './icons'
+import type { PomodoroApi } from '../hooks/usePomodoro'
 
 export const MOD_KEY =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
@@ -36,6 +39,7 @@ interface Props {
   navigate: (r: Route) => void
   toggleTheme: () => void
   darkNow: boolean
+  pomodoro: PomodoroApi
 }
 
 type Item =
@@ -55,7 +59,7 @@ function scoreSnippet(s: Snippet, q: string): number {
   return 0
 }
 
-export function CommandPalette({ store, open, onChange, navigate, toggleTheme, darkNow }: Props) {
+export function CommandPalette({ store, open, onChange, navigate, toggleTheme, darkNow, pomodoro }: Props) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -99,8 +103,24 @@ export function CommandPalette({ store, open, onChange, navigate, toggleTheme, d
         haystack: 'theme dark light mode appearance toggle',
         run: toggleTheme,
       },
+      {
+        kind: 'action',
+        key: 'act-pomo',
+        label: pomodoro.running ? `Pause ${pomodoro.label} timer` : `Start ${pomodoro.label} timer`,
+        icon: <IconTimer size={14} />,
+        haystack: 'pomodoro timer focus break start pause stop',
+        run: pomodoro.toggle,
+      },
+      {
+        kind: 'action',
+        key: 'act-pomo-reset',
+        label: 'Reset pomodoro timer',
+        icon: <IconRotateCcw size={14} />,
+        haystack: 'pomodoro timer reset restart',
+        run: pomodoro.reset,
+      },
     ],
-    [navigate, store, toggleTheme, darkNow],
+    [navigate, store, toggleTheme, darkNow, pomodoro],
   )
 
   const items = useMemo<Item[]>(() => {

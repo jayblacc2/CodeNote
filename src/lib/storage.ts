@@ -47,6 +47,7 @@ export function loadSettings(): Settings {
     return {
       theme: { mode: raw?.theme?.mode ?? DEFAULT_SETTINGS.theme.mode },
       ai: { ...DEFAULT_SETTINGS.ai, ...(raw?.ai ?? {}) },
+      pomodoro: { ...DEFAULT_SETTINGS.pomodoro, ...(raw?.pomodoro ?? {}) },
     }
   } catch {
     return { ...DEFAULT_SETTINGS }
@@ -99,6 +100,10 @@ export function importBackup(jsonText: string): boolean {
     if (d.settings?.ai) {
       const cur = loadSettings()
       saveSettings({ ...cur, ai: { ...cur.ai, ...d.settings.ai } })
+    }
+    if (d.settings?.pomodoro) {
+      const cur = loadSettings()
+      saveSettings({ ...cur, pomodoro: { ...cur.pomodoro, ...d.settings.pomodoro } })
     }
     return true
   } catch {
