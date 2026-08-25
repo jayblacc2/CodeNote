@@ -15,7 +15,7 @@ export function PomodoroTimer({ timer, sessionsBeforeLong }: Props) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
 
-  const { mode, running, remainingMs, totalMs, label, completed, toggle, reset, skip } = timer
+  const { mode, running, remainingMs, totalMs, label, completed, todaySessions, toggle, reset, skip } = timer
 
   // Close on outside click / Escape; ⌘/Ctrl+P toggles the panel
   useEffect(() => {
@@ -113,6 +113,14 @@ export function PomodoroTimer({ timer, sessionsBeforeLong }: Props) {
             <button className="btn btn-ghost" onClick={reset} role="menuitem">Reset</button>
             <button className="btn btn-ghost" onClick={skip} role="menuitem">Skip</button>
           </div>
+          {todaySessions > 0 && (
+            <div className="pomo-stats">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 2c.6 1.8-1.2 3-1.9 4.6A7.2 7.2 0 0 0 9.4 12a2.6 2.6 0 0 0 5.2 0c0-1-.4-2-1.1-2.8.4 1.5 1.8 2.4 1.8 4.1a5 5 0 1 1-10 0c0-5 5-8.2 6.7-11.3z" />
+              </svg>
+              {todaySessions} focus session{todaySessions === 1 ? '' : 's'} today
+            </div>
+          )}
           <div className="pomo-footer">Durations configurable in Settings</div>
         </div>
       )}

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PomodoroSettings } from '../types'
 import {
   loadRun, saveRun, totalMs, nextMode, playChime, notify,
+  addFocusSession, todaySessions,
 } from '../lib/pomodoro'
 import type { PomodoroRun, PomodoroMode } from '../lib/pomodoro'
 
@@ -15,6 +16,7 @@ export interface PomodoroApi {
   remainingMs: number
   totalMs: number
   label: string
+  todaySessions: number
   toggle: () => void
   reset: () => void
   skip: () => void
@@ -29,6 +31,7 @@ const MODE_LABEL: Record<PomodoroMode, string> = {
 export function usePomodoro(cfg: PomodoroSettings): PomodoroApi {
   const [run, setRun] = useState<PomodoroRun>(() => loadRun())
   const [now, setNow] = useState(() => Date.now())
+  const [daily, setDaily] = useState(() => todaySessions())
 
   const cfgRef = useRef(cfg)
   cfgRef.current = cfg
@@ -74,6 +77,7 @@ export function usePomodoro(cfg: PomodoroSettings): PomodoroApi {
     playChime()
     if (finishedMode === 'focus') {
       notify('Focus complete', `Time for a ${next === 'long' ? 'long' : 'short'} break — you earned it.`)
+      setDaily(addFocusSession())
     } else {
       notify('Break over', 'Ready to refocus?')
     }
@@ -136,6 +140,7 @@ export function usePomodoro(cfg: PomodoroSettings): PomodoroApi {
     remainingMs,
     totalMs: totalMs(run.mode, cfg),
     label: MODE_LABEL[run.mode],
+    todaySessions: daily,
     toggle,
     reset,
     skip,

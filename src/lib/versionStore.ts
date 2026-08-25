@@ -61,6 +61,13 @@ export function deleteHistory(snippetId: string): void {
   scheduleFlush()
 }
 
+/** Re-attach a version list captured before a delete (undo support). */
+export function restoreHistory(snippetId: string, versions: SnippetVersion[]): void {
+  if (!versions.length) return
+  history[snippetId] = versions
+  scheduleFlush()
+}
+
 export function clearAllHistory(): void {
   history = {}
   flush()

@@ -40,6 +40,7 @@ interface Props {
   toggleTheme: () => void
   darkNow: boolean
   pomodoro: PomodoroApi
+  onShowHelp: () => void
 }
 
 type Item =
@@ -59,7 +60,7 @@ function scoreSnippet(s: Snippet, q: string): number {
   return 0
 }
 
-export function CommandPalette({ store, open, onChange, navigate, toggleTheme, darkNow, pomodoro }: Props) {
+export function CommandPalette({ store, open, onChange, navigate, toggleTheme, darkNow, pomodoro, onShowHelp }: Props) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -119,8 +120,17 @@ export function CommandPalette({ store, open, onChange, navigate, toggleTheme, d
         haystack: 'pomodoro timer reset restart',
         run: pomodoro.reset,
       },
+      {
+        kind: 'action',
+        key: 'act-help',
+        label: 'Keyboard shortcuts',
+        sub: '?',
+        icon: <IconCommand size={14} />,
+        haystack: 'shortcuts keys help reference keyboard',
+        run: onShowHelp,
+      },
     ],
-    [navigate, store, toggleTheme, darkNow, pomodoro],
+    [navigate, store, toggleTheme, darkNow, pomodoro, onShowHelp],
   )
 
   const items = useMemo<Item[]>(() => {

@@ -6,6 +6,7 @@ import { SettingsPage } from './pages/SettingsPage'
 import { useToast } from './components/toast'
 import { CommandPalette, MOD_KEY } from './components/CommandPalette'
 import { PomodoroTimer } from './components/PomodoroTimer'
+import { ShortcutHelp } from './components/ShortcutHelp'
 import { usePomodoro } from './hooks/usePomodoro'
 import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand, IconLibrary } from './components/icons'
 
@@ -23,6 +24,7 @@ export function App() {
   const toast = useToast()
   const [route, setRoute] = useState<Route>(() => parseRoute())
   const [cmdkOpen, setCmdkOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const pomodoro = usePomodoro(store.settings.pomodoro)
 
   // Hash routing
@@ -67,6 +69,20 @@ export function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [route.name, store, navigate])
+
+  // Global shortcut: ? → keyboard shortcuts reference (never while typing)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = document.activeElement
+      const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')
+      if (e.key === '?' && !typing && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault()
+        setHelpOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const toggleTheme = () => {
     const mode = store.settings.theme.mode
@@ -157,7 +173,9 @@ export function App() {
         toggleTheme={toggleTheme}
         darkNow={darkNow}
         pomodoro={pomodoro}
+        onShowHelp={() => setHelpOpen(true)}
       />
+      <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   )
 }

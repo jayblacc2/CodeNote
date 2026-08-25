@@ -4,8 +4,8 @@ import { highlight, normalizeLang } from '../lib/highlight'
 import { copyToClipboard } from '../lib/clipboard'
 import { shareSnippet } from '../lib/share'
 import { timeAgo } from '../lib/utils'
+import { getHistory, restoreHistory } from '../lib/versionStore'
 import { useToast } from './toast'
-import { useConfirm } from './confirm'
 import { IconCopy, IconCheck, IconShare, IconStar, IconTrash } from './icons'
 
 interface Props {
@@ -13,11 +13,11 @@ interface Props {
   onOpen: (id: string) => void
   onToggleFavorite: (id: string) => void
   onDelete: (id: string) => void
+  onRestore: (s: Snippet) => void
 }
 
-export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete }: Props) {
+export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete, onRestore }: Props) {
   const toast = useToast()
-  const confirm = useConfirm()
   const [copied, setCopied] = useState(false)
 
   const previewLines = s.code.split('\n').slice(0, 12).join('\n')
@@ -30,13 +30,18 @@ export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete }: 
   }, [previewLines, s.language])
   const lang = normalizeLang(s.language)
 
-  const onDeleteClick = async () => {
-    const ok = await confirm({
-      title: `Delete "${s.title || 'Untitled snippet'}"?`,
-      message: 'This permanently removes the snippet from this browser. It cannot be undone.',
-      confirmLabel: 'Delete',
-    })
-    if (ok) onDelete(s.id)
+  const onDeleteClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    // Capture the version list first so Undo can restore it too
+    const history = getHistory(s.id)
+    onDelete(s.id)
+    toast('Snippet deleted', 'info', {
+      label: 'Undo',
+      run: () => {
+        onRestore(s)
+        restoreHistory(s.id, history)
+      },
+    }, 6000)
   }
 
   const onCopy = async (e: React.MouseEvent) => {

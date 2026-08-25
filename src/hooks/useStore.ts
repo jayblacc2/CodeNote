@@ -18,6 +18,7 @@ export interface StoreApi {
   createNewSnippet: () => Snippet
   updateSnippet: (s: Snippet) => void
   deleteSnippet: (id: string) => void
+  restoreSnippet: (s: Snippet) => void
   toggleFavorite: (id: string) => void
   saveSettingsNow: (s: Settings) => void
 }
@@ -54,6 +55,11 @@ export function useStore(): StoreApi {
     deleteHistory(id)
   }, [])
 
+  // Re-add a captured snippet (undo delete); the debounced save effect persists it.
+  const restoreSnippet = useCallback((s: Snippet) => {
+    setSnippets(prev => (prev[s.id] ? prev : { ...prev, [s.id]: s }))
+  }, [])
+
   const toggleFavorite = useCallback((id: string) => {
     setSnippets(prev => {
       const s = prev[id]
@@ -67,7 +73,7 @@ export function useStore(): StoreApi {
     setSettings(s)
   }, [])
 
-  return { snippets, settings, createNewSnippet, updateSnippet, deleteSnippet, toggleFavorite, saveSettingsNow }
+  return { snippets, settings, createNewSnippet, updateSnippet, deleteSnippet, restoreSnippet, toggleFavorite, saveSettingsNow }
 }
 
 export { newId }

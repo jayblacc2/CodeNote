@@ -6,13 +6,12 @@ import { normalizeLang } from '../lib/highlight'
 import { renderMarkdown } from '../lib/markdown'
 import { langLabel, LANGUAGES } from '../lib/languages'
 import { timeAgo } from '../lib/utils'
-import { getHistory, pushHistory } from '../lib/versionStore'
+import { getHistory, pushHistory, restoreHistory } from '../lib/versionStore'
 import { shareSnippet } from '../lib/share'
 import { copyToClipboard } from '../lib/clipboard'
 import { CodeBlock } from '../components/CodeBlock'
 import { TagInput } from '../components/TagInput'
 import { useToast } from '../components/toast'
-import { useConfirm } from '../components/confirm'
 import {
   IconArrowLeft, IconStar, IconShare, IconSparkles, IconHistory,
   IconTrash, IconCopy, IconCheck,
@@ -36,7 +35,6 @@ export function EditorPage({ id, store, onBack }: Props) {
   const snippet = store.snippets[id]
   const settings = store.settings
   const toast = useToast()
-  const confirm = useConfirm()
   const [notesMode, setNotesMode] = useState<NotesMode>('edit')
   const [showHistory, setShowHistory] = useState(false)
   const [ai, setAi] = useState<AiState>({ status: 'idle' })
@@ -221,14 +219,18 @@ export function EditorPage({ id, store, onBack }: Props) {
         </button>
         <button
           className="icon-btn"
-          onClick={async () => {
-            const ok = await confirm({
-              title: `Delete "${snippet.title || 'Untitled snippet'}"?`,
-              message: 'The snippet and its version history will be permanently removed from this browser.',
-              confirmLabel: 'Delete',
-            })
-            if (!ok) return
+          onClick={() => {
+            if (!snippet) return
+            // Capture the version list first so Undo can restore it too
+            const history = getHistory(snippet.id)
             store.deleteSnippet(snippet.id)
+            toast('Snippet deleted', 'info', {
+              label: 'Undo',
+              run: () => {
+                store.restoreSnippet(snippet)
+                restoreHistory(snippet.id, history)
+              },
+            }, 6000)
             onBack()
           }}
           title="Delete snippet"

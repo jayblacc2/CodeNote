@@ -16,6 +16,7 @@ export interface PomodoroRun {
 }
 
 const K_RUN = 'codenote:v1:pomodoro-run'
+const K_STATS = 'codenote:v1:pomodoro-stats'
 
 export function loadRun(): PomodoroRun {
   try {
@@ -104,4 +105,48 @@ export function notify(title: string, body: string) {
   } catch {
     /* notifications unsupported */
   }
+}
+
+// ── Daily focus stats ────────────────────────────────────────────────
+// Simple per-day count of completed focus sessions, kept separate from the
+// live run state so stats survive resets and setting changes.
+
+export type PomodoroStats = Record<string, number>
+
+export function todayKey(date = new Date()): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+export function loadStats(): PomodoroStats {
+  try {
+    const raw = JSON.parse(localStorage.getItem(K_STATS) ?? '{}')
+    return typeof raw === 'object' && raw !== null ? raw : {}
+  } catch {
+    return {}
+  }
+}
+
+function persistStats(stats: PomodoroStats) {
+  try {
+    localStorage.setItem(K_STATS, JSON.stringify(stats))
+  } catch {
+    /* non-critical */
+  }
+}
+
+/** Record one completed focus session for today; returns the new daily count. */
+export function addFocusSession(): number {
+  const stats = loadStats()
+  const day = todayKey()
+  const count = (stats[day] ?? 0) + 1
+  stats[day] = count
+  persistStats(stats)
+  return count
+}
+
+export function todaySessions(): number {
+  return loadStats()[todayKey()] ?? 0
 }
