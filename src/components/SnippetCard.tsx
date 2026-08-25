@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import type { CSSProperties } from 'react'
 import type { Snippet } from '../types'
 import { highlight, normalizeLang } from '../lib/highlight'
 import { copyToClipboard } from '../lib/clipboard'
@@ -14,9 +15,10 @@ interface Props {
   onToggleFavorite: (id: string) => void
   onDelete: (id: string) => void
   onRestore: (s: Snippet) => void
+  style?: CSSProperties
 }
 
-export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete, onRestore }: Props) {
+export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete, onRestore, style }: Props) {
   const toast = useToast()
   const [copied, setCopied] = useState(false)
 
@@ -62,6 +64,7 @@ export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete, on
   return (
     <article
       className="card snippet-card"
+      style={style}
       role="button"
       tabIndex={0}
       aria-label={`Open snippet: ${s.title || 'Untitled snippet'}`}

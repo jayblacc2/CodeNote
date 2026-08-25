@@ -9,6 +9,7 @@ interface ToastItem {
   message: string
   kind: 'info' | 'success' | 'error'
   action?: ToastAction
+  dur: number
   leaving?: boolean
 }
 
@@ -39,8 +40,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback<ToastFn>((message, kind = 'info', action, durationMs) => {
     if (!message) return
     const id = ++seq.current
-    setItems(prev => [...prev.slice(-2), { id, message, kind, action }])
-    setTimeout(() => dismiss(id), durationMs ?? TOAST_MS)
+    const dur = durationMs ?? TOAST_MS
+    setItems(prev => [...prev.slice(-2), { id, message, kind, action, dur }])
+    setTimeout(() => dismiss(id), dur)
   }, [dismiss])
 
   return (
@@ -48,7 +50,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="toast-container" role="status" aria-live="polite">
         {items.map(t => (
-          <div key={t.id} className={`toast ${t.kind} ${t.leaving ? 'leaving' : ''}`}>
+          <div key={t.id} className={`toast ${t.kind} ${t.leaving ? 'leaving' : ''}`} style={{ ['--dur' as string]: `${t.dur / 1000}s` }}>
             {t.kind === 'success' && <IconCheck size={15} />}
             <span className="toast-msg">{t.message}</span>
             {t.action && (

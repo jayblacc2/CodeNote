@@ -54,13 +54,13 @@ export function PomodoroTimer({ timer, sessionsBeforeLong }: Props) {
   return (
     <div className="pomo-wrap" ref={wrapRef}>
       <button
-        className="pomo-pill"
+        className={`pomo-pill ${running ? 'running' : ''}`}
         onClick={toggle}
         aria-label={`${label} timer, ${formatTime(remainingMs)} remaining — click to ${running ? 'pause' : 'start'}`}
         title={`${label} — ${formatTime(remainingMs)} (${running ? 'pause' : 'start'})`}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r={R} fill="none" stroke="var(--border-strong)" strokeWidth="3.5" />
+          <circle className="ring-track" cx="12" cy="12" r={R} fill="none" stroke="var(--border-strong)" strokeWidth="3.5" />
           <circle
             cx="12" cy="12" r={R} fill="none"
             stroke={ringColor}

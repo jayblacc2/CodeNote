@@ -244,12 +244,22 @@ export function LibraryPage({ store, onOpen }: Props) {
             <>
               <div className="pinned-label"><IconStar size={11} filled /> Pinned</div>
               <div className="snippet-grid" style={{ marginBottom: 24 }}>
-                {favorites.map(s => <SnippetCard key={s.id} snippet={s} onOpen={onOpen} onToggleFavorite={store.toggleFavorite} onDelete={store.deleteSnippet} onRestore={store.restoreSnippet} />)}
+                {favorites.map((s, i) => <SnippetCard
+                  key={s.id}
+                  snippet={s}
+                  style={{ ['--i' as string]: i } as React.CSSProperties}
+                  onOpen={onOpen} onToggleFavorite={store.toggleFavorite} onDelete={store.deleteSnippet} onRestore={store.restoreSnippet}
+                />)}
               </div>
             </>
           )}
           <div className="snippet-grid">
-            {rest.map(s => <SnippetCard key={s.id} snippet={s} onOpen={onOpen} onToggleFavorite={store.toggleFavorite} onDelete={store.deleteSnippet} onRestore={store.restoreSnippet} />)}
+            {rest.map((s, i) => <SnippetCard
+              key={s.id}
+              snippet={s}
+              style={{ ['--i' as string]: i } as React.CSSProperties}
+              onOpen={onOpen} onToggleFavorite={store.toggleFavorite} onDelete={store.deleteSnippet} onRestore={store.restoreSnippet}
+            />)}
           </div>
         </>
       )}
