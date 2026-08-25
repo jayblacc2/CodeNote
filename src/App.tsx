@@ -3,19 +3,21 @@ import { useStore } from './hooks/useStore'
 import { LibraryPage } from './pages/LibraryPage'
 import { EditorPage } from './pages/EditorPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { ReviewPage } from './pages/ReviewPage'
 import { useToast } from './components/toast'
 import { CommandPalette, MOD_KEY } from './components/CommandPalette'
 import { PomodoroTimer } from './components/PomodoroTimer'
 import { ShortcutHelp } from './components/ShortcutHelp'
 import { usePomodoro } from './hooks/usePomodoro'
-import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand, IconLibrary } from './components/icons'
+import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand, IconLibrary, IconBrain } from './components/icons'
 
-export type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' }
+export type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' } | { name: 'review' }
 
 function parseRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, '')
   if (hash.startsWith('editor/')) return { name: 'editor', id: hash.slice('editor/'.length) }
   if (hash.startsWith('settings')) return { name: 'settings' }
+  if (hash.startsWith('review')) return { name: 'review' }
   return { name: 'library' }
 }
 
@@ -37,6 +39,7 @@ export function App() {
   const navigate = useCallback((r: Route) => {
     if (r.name === 'editor') window.location.hash = `#/editor/${r.id}`
     else if (r.name === 'settings') window.location.hash = '#/settings'
+    else if (r.name === 'review') window.location.hash = '#/review'
     else window.location.hash = '#/'
     setRoute(r)
   }, [])
@@ -79,10 +82,13 @@ export function App() {
         e.preventDefault()
         setHelpOpen(true)
       }
+      if (e.key.toLowerCase() === 'r' && !typing && !e.metaKey && !e.ctrlKey) {
+        if (route.name !== 'editor') navigate({ name: 'review' })
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [route.name, navigate])
 
   const toggleTheme = () => {
     const mode = store.settings.theme.mode
@@ -115,6 +121,15 @@ export function App() {
           >
             <IconLibrary size={15} />
             <span className="nav-tab-label">Library</span>
+          </button>
+          <button
+            className={`nav-tab ${route.name === 'review' ? 'active' : ''}`}
+            onClick={() => route.name !== 'review' && navigate({ name: 'review' })}
+            aria-label="Review"
+            title="Review flashcards"
+          >
+            <IconBrain size={15} />
+            <span className="nav-tab-label">Review</span>
           </button>
           <button
             className={`nav-tab ${route.name === 'settings' ? 'active' : ''}`}
@@ -163,6 +178,7 @@ export function App() {
           <EditorPage id={route.id} store={store} onBack={() => navigate({ name: 'library' })} />
         )}
         {route.name === 'settings' && <SettingsPage store={store} />}
+        {route.name === 'review' && <ReviewPage store={store} onOpen={id => navigate({ name: 'editor', id })} />}
       </div>
 
       <CommandPalette

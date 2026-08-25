@@ -57,6 +57,9 @@ export const IconMoon = (p: P) => (
 export const IconArrowLeft = (p: P) => (
   <svg {...base(p)}><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
 )
+export const IconArrowRight = (p: P) => (
+  <svg {...base(p)}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+)
 export const IconHistory = (p: P) => (
   <svg {...base(p)}><path d="M3 3v5h5" /><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" /><path d="M12 7v5l4 2" /></svg>
 )
@@ -116,4 +119,11 @@ export const IconRotateCcw = (p: P) => (
 )
 export const IconSkipForward = (p: P) => (
   <svg {...base(p)}><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" /></svg>
+)
+
+export const IconBrain = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9.5 2A2.5 2.5 0 0 0 7 4.5v.04a3 3 0 0 0-1.5 5.6V10a3 3 0 0 0 1.5 2.6V13a3 3 0 0 0 3 3h.5v6h2v-6H13a3 3 0 0 0 3-3v-.4a3 3 0 0 0 1.5-2.6v-.04A2.5 2.5 0 0 0 14.5 2 2.5 2.5 0 0 0 12 3.6 2.5 2.5 0 0 0 9.5 2Z" />
+    <path d="M12 7v9" />
+  </svg>
 )

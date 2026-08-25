@@ -21,6 +21,7 @@ export interface StoreApi {
   restoreSnippet: (s: Snippet) => void
   toggleFavorite: (id: string) => void
   saveSettingsNow: (s: Settings) => void
+  markReviewed: (id: string) => void
 }
 
 export function useStore(): StoreApi {
@@ -73,7 +74,15 @@ export function useStore(): StoreApi {
     setSettings(s)
   }, [])
 
-  return { snippets, settings, createNewSnippet, updateSnippet, deleteSnippet, restoreSnippet, toggleFavorite, saveSettingsNow }
+  const markReviewed = useCallback((id: string) => {
+    setSnippets(prev => {
+      const s = prev[id]
+      if (!s) return prev
+      return { ...prev, [id]: { ...s, lastReviewedAt: new Date().toISOString() } }
+    })
+  }, [])
+
+  return { snippets, settings, createNewSnippet, updateSnippet, deleteSnippet, restoreSnippet, toggleFavorite, saveSettingsNow, markReviewed }
 }
 
 export { newId }

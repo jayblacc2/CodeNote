@@ -11,6 +11,8 @@ export interface Snippet {
   favorite: boolean
   createdAt: string // ISO 8601, immutable after creation
   updatedAt: string // ISO 8601, refreshed on every save
+  /** ISO 8601 timestamp of the most recent successful flashcard review. */
+  lastReviewedAt?: string
 }
 
 export interface SnippetVersion {

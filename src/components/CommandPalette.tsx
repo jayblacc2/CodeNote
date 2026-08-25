@@ -26,6 +26,7 @@ import {
   IconCommand,
   IconTimer,
   IconRotateCcw,
+  IconBrain,
 } from './icons'
 import type { PomodoroApi } from '../hooks/usePomodoro'
 
@@ -87,6 +88,15 @@ export function CommandPalette({ store, open, onChange, navigate, toggleTheme, d
         icon: <IconHome size={14} />,
         haystack: 'library home snippets list',
         run: () => navigate({ name: 'library' }),
+      },
+      {
+        kind: 'action',
+        key: 'act-review',
+        label: 'Start review session',
+        sub: 'R',
+        icon: <IconBrain size={14} />,
+        haystack: 'review flashcards recall spaced repetition study learn',
+        run: () => navigate({ name: 'review' }),
       },
       {
         kind: 'action',

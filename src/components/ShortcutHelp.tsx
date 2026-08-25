@@ -20,6 +20,7 @@ const K = (label: string) => <kbd>{label}</kbd>
 
 const SHORTCUTS: Row[] = [
   { keys: K('N'), desc: 'Create a new snippet' },
+  { keys: K('R'), desc: 'Start a flashcard review session' },
   { keys: K('/'), desc: 'Focus the library search' },
   { keys: <>{K(MOD_KEY)} {K('K')}</>, desc: 'Open the command palette' },
   { keys: <>{K(MOD_KEY)} {K('P')}</>, desc: 'Open pomodoro controls' },
