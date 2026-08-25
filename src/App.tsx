@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './hooks/useStore'
 import { LibraryPage } from './pages/LibraryPage'
 import { EditorPage } from './pages/EditorPage'
@@ -11,7 +11,7 @@ import { PomodoroTimer } from './components/PomodoroTimer'
 import { ShortcutHelp } from './components/ShortcutHelp'
 import { usePomodoro } from './hooks/usePomodoro'
 import { countDue } from './lib/review'
-import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand, IconLibrary, IconBrain, IconChartBar } from './components/icons'
+import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand, IconLibrary, IconBrain, IconChartBar, IconMenu, IconX } from './components/icons'
 
 export type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' } | { name: 'review' } | { name: 'stats' }
 
@@ -30,6 +30,7 @@ export function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute())
   const [cmdkOpen, setCmdkOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [navMenuOpen, setNavMenuOpen] = useState(false)
   const pomodoro = usePomodoro(store.settings.pomodoro)
   const dueCount = useMemo(() => countDue(store.snippets), [store.snippets])
 
@@ -48,6 +49,24 @@ export function App() {
     else window.location.hash = '#/'
     setRoute(r)
   }, [])
+
+  // Close the mobile nav dropdown on outside click or Escape
+  const navWrapRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!navMenuOpen) return
+    const onDown = (e: PointerEvent) => {
+      if (navWrapRef.current && !navWrapRef.current.contains(e.target as Node)) setNavMenuOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNavMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [navMenuOpen])
 
   // Theme application (also responds to system changes)
   useEffect(() => {
@@ -180,9 +199,66 @@ export function App() {
             <IconPlus size={15} /> <span className="label">New</span>
           </button>
         )}
-        <button className="icon-btn" onClick={toggleTheme} title="Toggle light / dark" aria-label="Toggle theme">
+        <button className="icon-btn theme-btn" onClick={toggleTheme} title="Toggle light / dark" aria-label="Toggle theme">
           {darkNow ? <IconSun size={17} /> : <IconMoon size={17} />}
         </button>
+        <div className="nav-menu-wrap" ref={navWrapRef}>
+          <button
+            className={`icon-btn nav-menu-btn ${navMenuOpen ? 'active' : ''}`}
+            onClick={() => setNavMenuOpen(o => !o)}
+            aria-label="Open navigation menu"
+            aria-expanded={navMenuOpen}
+            title="Menu"
+          >
+            {navMenuOpen ? <IconX size={17} /> : <IconMenu size={17} />}
+          </button>
+          {navMenuOpen && (
+            <div className="nav-dropdown" role="menu" aria-label="Main">
+              <button
+                role="menuitem"
+                className={`nav-dropdown-item ${route.name === 'library' ? 'active' : ''}`}
+                onClick={() => { setNavMenuOpen(false); navigate({ name: 'library' }) }}
+              >
+                <IconLibrary size={16} />
+                <span>Library</span>
+              </button>
+              <button
+                role="menuitem"
+                className={`nav-dropdown-item ${route.name === 'review' ? 'active' : ''}`}
+                onClick={() => { setNavMenuOpen(false); navigate({ name: 'review' }) }}
+              >
+                <IconBrain size={16} />
+                <span>Review</span>
+                {dueCount > 0 && <span className="nav-badge" aria-hidden="true">{dueCount > 99 ? '99+' : dueCount}</span>}
+              </button>
+              <button
+                role="menuitem"
+                className={`nav-dropdown-item ${route.name === 'stats' ? 'active' : ''}`}
+                onClick={() => { setNavMenuOpen(false); navigate({ name: 'stats' }) }}
+              >
+                <IconChartBar size={16} />
+                <span>Stats</span>
+              </button>
+              <button
+                role="menuitem"
+                className={`nav-dropdown-item ${route.name === 'settings' ? 'active' : ''}`}
+                onClick={() => { setNavMenuOpen(false); navigate({ name: 'settings' }) }}
+              >
+                <IconSettings size={16} />
+                <span>Settings</span>
+              </button>
+              <div className="nav-dropdown-sep" role="separator" />
+              <button
+                role="menuitem"
+                className="nav-dropdown-item"
+                onClick={() => { setNavMenuOpen(false); toggleTheme() }}
+              >
+                {darkNow ? <IconSun size={16} /> : <IconMoon size={16} />}
+                <span>{darkNow ? 'Light mode' : 'Dark mode'}</span>
+              </button>
+            </div>
+          )}
+        </div>
       </header>
 
       <div className="route-fade" key={`${route.name}:${route.name === 'editor' ? route.id : ''}`}>

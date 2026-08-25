@@ -136,3 +136,7 @@ export const IconChartBar = (p: P) => (
     <path d="M3 20h18" />
   </svg>
 )
+
+export const IconMenu = (p: P) => (
+  <svg {...base(p)}><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="18" y2="18" /></svg>
+)
