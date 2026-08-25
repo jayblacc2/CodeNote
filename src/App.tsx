@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useStore } from './hooks/useStore'
 import { LibraryPage } from './pages/LibraryPage'
 import { EditorPage } from './pages/EditorPage'
@@ -10,6 +10,7 @@ import { CommandPalette, MOD_KEY } from './components/CommandPalette'
 import { PomodoroTimer } from './components/PomodoroTimer'
 import { ShortcutHelp } from './components/ShortcutHelp'
 import { usePomodoro } from './hooks/usePomodoro'
+import { countDue } from './lib/review'
 import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand, IconLibrary, IconBrain, IconChartBar } from './components/icons'
 
 export type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' } | { name: 'review' } | { name: 'stats' }
@@ -30,6 +31,7 @@ export function App() {
   const [cmdkOpen, setCmdkOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const pomodoro = usePomodoro(store.settings.pomodoro)
+  const dueCount = useMemo(() => countDue(store.snippets), [store.snippets])
 
   // Hash routing
   useEffect(() => {
@@ -126,13 +128,14 @@ export function App() {
             <span className="nav-tab-label">Library</span>
           </button>
           <button
-            className={`nav-tab ${route.name === 'review' ? 'active' : ''}`}
+            className={`nav-tab nav-tab-review ${route.name === 'review' ? 'active' : ''}`}
             onClick={() => route.name !== 'review' && navigate({ name: 'review' })}
-            aria-label="Review"
-            title="Review flashcards"
+            aria-label={`Review flashcards${dueCount > 0 ? `, ${dueCount} due` : ''}`}
+            title={`Review flashcards${dueCount > 0 ? ` — ${dueCount} due` : ''}`}
           >
             <IconBrain size={15} />
             <span className="nav-tab-label">Review</span>
+            {dueCount > 0 && <span className="nav-badge" aria-hidden="true">{dueCount > 99 ? '99+' : dueCount}</span>}
           </button>
           <button
             className={`nav-tab ${route.name === 'stats' ? 'active' : ''}`}

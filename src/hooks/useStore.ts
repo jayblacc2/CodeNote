@@ -21,7 +21,9 @@ export interface StoreApi {
   restoreSnippet: (s: Snippet) => void
   toggleFavorite: (id: string) => void
   saveSettingsNow: (s: Settings) => void
-  markReviewed: (id: string) => void
+  markReviewed: (id: string, intervalDays: number) => void
+  /** Adjust only the review interval; keeps the snippet due today (for "again"). */
+  setReviewInterval: (id: string, intervalDays: number) => void
 }
 
 export function useStore(): StoreApi {
@@ -74,15 +76,23 @@ export function useStore(): StoreApi {
     setSettings(s)
   }, [])
 
-  const markReviewed = useCallback((id: string) => {
+  const markReviewed = useCallback((id: string, intervalDays: number) => {
     setSnippets(prev => {
       const s = prev[id]
       if (!s) return prev
-      return { ...prev, [id]: { ...s, lastReviewedAt: new Date().toISOString() } }
+      return { ...prev, [id]: { ...s, lastReviewedAt: new Date().toISOString(), reviewIntervalDays: intervalDays } }
     })
   }, [])
 
-  return { snippets, settings, createNewSnippet, updateSnippet, deleteSnippet, restoreSnippet, toggleFavorite, saveSettingsNow, markReviewed }
+  const setReviewInterval = useCallback((id: string, intervalDays: number) => {
+    setSnippets(prev => {
+      const s = prev[id]
+      if (!s) return prev
+      return { ...prev, [id]: { ...s, reviewIntervalDays: intervalDays } }
+    })
+  }, [])
+
+  return { snippets, settings, createNewSnippet, updateSnippet, deleteSnippet, restoreSnippet, toggleFavorite, saveSettingsNow, markReviewed, setReviewInterval }
 }
 
 export { newId }

@@ -1,12 +1,16 @@
 // Lightweight spaced-repetition queue for the flashcard review mode.
 //
-// A snippet is "due" once `DUE_DAYS` have elapsed since its last successful
-// review (falling back to the snippet's updatedAt when never reviewed). We
-// keep the math simple and deterministic so the queue is easy to reason about.
+// A snippet is "due" once its interval has elapsed since the last successful
+// review (falling back to the snippet's updatedAt when never reviewed). Each
+// review rating adjusts the interval: "again" shrinks it, "good" keeps it
+// growing slowly, "easy" lengthens it. Default start interval is DUE_DAYS.
 
 import type { Snippet } from '../types'
 
 export const DUE_DAYS = 7
+
+/** How well the user recalled a snippet; drives the next interval. */
+export type ReviewRating = 'again' | 'good' | 'easy'
 
 export interface ReviewItem {
   snippet: Snippet
@@ -17,6 +21,16 @@ export interface ReviewItem {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
+const MIN_INTERVAL = 1
+const MAX_INTERVAL = 60
+
+/** Next review interval in days for a given rating. */
+export function nextInterval(current: number | undefined, rating: ReviewRating): number {
+  const base = current ?? DUE_DAYS
+  if (rating === 'again') return Math.max(MIN_INTERVAL, Math.round(base * 0.5))
+  if (rating === 'easy') return Math.min(MAX_INTERVAL, Math.round(base * 1.6))
+  return Math.min(MAX_INTERVAL, Math.round(base * 1.25))
+}
 
 /** Returns the timestamp the snippet is considered "next due". */
 function nextDueAt(s: Snippet): number | null {
@@ -24,7 +38,7 @@ function nextDueAt(s: Snippet): number | null {
   const ref = s.lastReviewedAt ?? s.updatedAt
   const refMs = Date.parse(ref)
   if (Number.isNaN(refMs)) return null
-  return refMs + DUE_DAYS * DAY_MS
+  return refMs + (s.reviewIntervalDays ?? DUE_DAYS) * DAY_MS
 }
 
 /** Sort key: most overdue first, then by updatedAt, then by title. */

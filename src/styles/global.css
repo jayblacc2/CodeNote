@@ -88,6 +88,24 @@ textarea { resize: vertical; }
 .nav-tab:hover { color: var(--text-1); background: var(--bg-hover); }
 .nav-tab.active { color: var(--accent-contrast); background: var(--accent); box-shadow: 0 0 14px rgba(176, 38, 255, 0.35); }
 
+.nav-tab-review { position: relative; }
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  background: var(--cyan);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 60%, transparent);
+}
+.nav-tab.active .nav-badge { background: #05070a; color: var(--cyan); box-shadow: none; }
+
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -867,6 +885,7 @@ textarea { resize: vertical; }
      while the visual glyph stays 15px. Hit area, not artwork, grows. */
   .nav-tab { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .nav-tab .nav-tab-label { display: none; }
+  .nav-tab .nav-badge { position: absolute; top: 3px; right: 2px; min-width: 15px; height: 15px; font-size: 9px; padding: 0 4px; }
   .cmdk-trigger .cmdk-key { display: none; }
   .cmdk-trigger { width: 44px; height: 44px; padding: 0; justify-content: center; }
   /* Pomodoro collapses to an icon-only 44px target (ring + chevron) */

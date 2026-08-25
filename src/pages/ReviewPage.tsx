@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { StoreApi } from '../hooks/useStore'
-import { buildQueue, dueLabel, type ReviewItem } from '../lib/review'
+import { buildQueue, dueLabel, nextInterval, type ReviewItem, type ReviewRating } from '../lib/review'
 import { CodeBlock } from '../components/CodeBlock'
 import { renderMarkdown } from '../lib/markdown'
 import { useToast } from '../components/toast'
@@ -40,24 +40,6 @@ export function ReviewPage({ store, onOpen }: Props) {
     setIndex(i => i + 1)
   }
 
-  const onKnow = () => {
-    if (!current) return
-    store.markReviewed(current.snippet.id)
-    toast(`Marked "${current.snippet.title || 'Untitled'}" as reviewed`, 'success')
-    advance()
-  }
-
-  const onAgain = () => {
-    if (!current) return
-    setSkipped(prev => {
-      const next = new Set(prev)
-      next.add(current.snippet.id)
-      return next
-    })
-    toast('Will show again later', 'info')
-    advance()
-  }
-
   const onSkip = () => {
     if (!current) return
     setSkipped(prev => {
@@ -68,7 +50,27 @@ export function ReviewPage({ store, onOpen }: Props) {
     advance()
   }
 
-  // Keyboard: Space/Enter to reveal or advance, ←/→ to choose, Esc to leave
+  /** Rate the current snippet: again → shorter interval + stays due today. */
+  const rate = (rating: ReviewRating) => {
+    if (!current) return
+    const s = current.snippet
+    const interval = nextInterval(s.reviewIntervalDays, rating)
+    if (rating === 'again') {
+      store.setReviewInterval(s.id, interval)
+      setSkipped(prev => {
+        const next = new Set(prev)
+        next.add(s.id)
+        return next
+      })
+      toast(`"${s.title || 'Untitled'}" — will ask again, sooner`, 'info')
+    } else {
+      store.markReviewed(s.id, interval)
+      toast(`"${s.title || 'Untitled'}" — next review in ${interval} day${interval === 1 ? '' : 's'}`, 'success')
+    }
+    advance()
+  }
+
+  // Keyboard: Space/Enter to reveal, ← Again, Space Good, → Easy
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = document.activeElement
@@ -78,16 +80,14 @@ export function ReviewPage({ store, onOpen }: Props) {
         e.preventDefault()
         if (!current) return
         if (!revealed) setRevealed(true)
-        else onKnow()
+        else rate('good')
       } else if (e.key === 'ArrowRight') {
         e.preventDefault()
-        if (revealed) onAgain()
+        if (revealed) rate('easy')
         else setRevealed(true)
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault()
-        if (revealed) onKnow()
-      } else if (e.key === 'Escape') {
-        // No-op: only used for focus semantics
+        if (revealed) rate('again')
       }
     }
     window.addEventListener('keydown', onKey)
@@ -105,7 +105,7 @@ export function ReviewPage({ store, onOpen }: Props) {
             <path d="M22 30 h28 M22 36 h20 M22 42 h24" stroke="var(--text-3)" strokeWidth="2" strokeLinecap="round" />
           </svg>
           <h2>Nothing to review yet</h2>
-          <p>Snippets become due for review after <strong>7 days</strong>. Create a few snippets and check back in a week, or open a snippet from the Library.</p>
+          <p>Snippets become due for review after <strong>7 days</strong> (ratings adjust the pace: <em>Again</em> brings cards back sooner, <em>Easy</em> spaces them out). Create a few snippets and check back in a week, or open one from the Library.</p>
         </div>
       </main>
     )
@@ -184,11 +184,14 @@ export function ReviewPage({ store, onOpen }: Props) {
         <footer className="review-card-foot">
           {revealed ? (
             <>
-              <button className="btn btn-ghost" onClick={onAgain} title="Re-show later (→)">
-                <IconRotateCcw size={14} /> See again
+              <button className="btn btn-ghost" onClick={() => rate('again')} title="Got it wrong — ask again sooner (←)">
+                <IconRotateCcw size={14} /> Again
               </button>
-              <button className="btn btn-primary" onClick={onKnow} title="Mark as reviewed (←)">
-                <IconCheck size={14} /> I know it
+              <button className="btn btn-primary" onClick={() => rate('good')} title="Recalled it — keep the pace (Space)">
+                <IconCheck size={14} /> Good
+              </button>
+              <button className="btn btn-ghost" onClick={() => rate('easy')} title="Trivial — extend the interval (→)">
+                Easy
               </button>
             </>
           ) : (
@@ -205,7 +208,7 @@ export function ReviewPage({ store, onOpen }: Props) {
       </article>
 
       <p className="review-hint">
-        <kbd>Space</kbd> reveal / know · <kbd>←</kbd> I know it · <kbd>→</kbd> see again
+        <kbd>Space</kbd> reveal · <kbd>←</kbd> again · <kbd>Space</kbd> good · <kbd>→</kbd> easy
       </p>
     </main>
   )

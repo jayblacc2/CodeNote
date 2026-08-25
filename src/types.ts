@@ -13,6 +13,8 @@ export interface Snippet {
   updatedAt: string // ISO 8601, refreshed on every save
   /** ISO 8601 timestamp of the most recent successful flashcard review. */
   lastReviewedAt?: string
+  /** Days until this snippet is next due; adjusted by review ratings (default 7). */
+  reviewIntervalDays?: number
 }
 
 export interface SnippetVersion {
