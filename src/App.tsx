@@ -4,20 +4,22 @@ import { LibraryPage } from './pages/LibraryPage'
 import { EditorPage } from './pages/EditorPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { ReviewPage } from './pages/ReviewPage'
+import { StatsPage } from './pages/StatsPage'
 import { useToast } from './components/toast'
 import { CommandPalette, MOD_KEY } from './components/CommandPalette'
 import { PomodoroTimer } from './components/PomodoroTimer'
 import { ShortcutHelp } from './components/ShortcutHelp'
 import { usePomodoro } from './hooks/usePomodoro'
-import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand, IconLibrary, IconBrain } from './components/icons'
+import { IconPlus, IconSettings, IconSun, IconMoon, IconCommand, IconLibrary, IconBrain, IconChartBar } from './components/icons'
 
-export type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' } | { name: 'review' }
+export type Route = { name: 'library' } | { name: 'editor'; id: string } | { name: 'settings' } | { name: 'review' } | { name: 'stats' }
 
 function parseRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, '')
   if (hash.startsWith('editor/')) return { name: 'editor', id: hash.slice('editor/'.length) }
   if (hash.startsWith('settings')) return { name: 'settings' }
   if (hash.startsWith('review')) return { name: 'review' }
+  if (hash.startsWith('stats')) return { name: 'stats' }
   return { name: 'library' }
 }
 
@@ -40,6 +42,7 @@ export function App() {
     if (r.name === 'editor') window.location.hash = `#/editor/${r.id}`
     else if (r.name === 'settings') window.location.hash = '#/settings'
     else if (r.name === 'review') window.location.hash = '#/review'
+    else if (r.name === 'stats') window.location.hash = '#/stats'
     else window.location.hash = '#/'
     setRoute(r)
   }, [])
@@ -132,6 +135,15 @@ export function App() {
             <span className="nav-tab-label">Review</span>
           </button>
           <button
+            className={`nav-tab ${route.name === 'stats' ? 'active' : ''}`}
+            onClick={() => route.name !== 'stats' && navigate({ name: 'stats' })}
+            aria-label="Stats"
+            title="Stats dashboard"
+          >
+            <IconChartBar size={15} />
+            <span className="nav-tab-label">Stats</span>
+          </button>
+          <button
             className={`nav-tab ${route.name === 'settings' ? 'active' : ''}`}
             onClick={() => route.name !== 'settings' && navigate({ name: 'settings' })}
             aria-label="Settings"
@@ -179,6 +191,7 @@ export function App() {
         )}
         {route.name === 'settings' && <SettingsPage store={store} />}
         {route.name === 'review' && <ReviewPage store={store} onOpen={id => navigate({ name: 'editor', id })} />}
+        {route.name === 'stats' && <StatsPage store={store} />}
       </div>
 
       <CommandPalette

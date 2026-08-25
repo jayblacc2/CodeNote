@@ -27,6 +27,7 @@ import {
   IconTimer,
   IconRotateCcw,
   IconBrain,
+  IconChartBar,
 } from './icons'
 import type { PomodoroApi } from '../hooks/usePomodoro'
 
@@ -97,6 +98,14 @@ export function CommandPalette({ store, open, onChange, navigate, toggleTheme, d
         icon: <IconBrain size={14} />,
         haystack: 'review flashcards recall spaced repetition study learn',
         run: () => navigate({ name: 'review' }),
+      },
+      {
+        kind: 'action',
+        key: 'act-stats',
+        label: 'View statistics',
+        icon: <IconChartBar size={14} />,
+        haystack: 'stats statistics dashboard language tags charts analytics',
+        run: () => navigate({ name: 'stats' }),
       },
       {
         kind: 'action',

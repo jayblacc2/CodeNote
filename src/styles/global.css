@@ -497,6 +497,77 @@ textarea { resize: vertical; }
 .pomo-stats svg { flex: none; }
 .pomo-footer { margin-top: 8px; font-size: 11px; color: var(--text-3); text-align: center; }
 
+/* Stats dashboard */
+.stats-page { max-width: 760px; margin: 0 auto; padding: 22px 18px 80px; }
+.stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.stats-title { font-size: 20px; font-weight: 800; margin: 0 0 2px; letter-spacing: -0.01em; }
+.stats-sub { margin: 0; font-size: 13px; color: var(--text-3); }
+.stats-hero-icon { color: var(--accent); }
+.top-stats { margin-top: 0; }
+.stats-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.stat-card h3 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-2);
+  margin: 0 0 14px;
+}
+.stat-card-wide { grid-column: 1 / -1; }
+.stat-card-empty { margin: 0; font-size: 13px; color: var(--text-3); font-style: italic; }
+
+.lang-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.lang-bar-row { display: grid; grid-template-columns: minmax(90px, 130px) 1fr 24px; align-items: center; gap: 10px; }
+.lang-bar-label { font-size: 13px; color: var(--text-1); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lang-bar-track { height: 8px; border-radius: 999px; background: var(--bg-inset); border: 1px solid var(--border); overflow: hidden; }
+.lang-bar-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--cyan)); }
+.lang-bar-count { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text-2); text-align: right; }
+
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-cloud .tag { font-size: 12.5px; }
+.tag-cloud .tag b { margin-left: 3px; color: var(--accent); }
+
+.week-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 140px;
+  padding-top: 8px;
+}
+.week-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.week-bar {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, var(--cyan), color-mix(in srgb, var(--accent) 70%, transparent));
+  min-height: 4px;
+  transition: height 0.3s var(--ease);
+}
+.week-label { font-size: 10.5px; color: var(--text-3); font-family: var(--font-mono); white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .stats-cards { grid-template-columns: 1fr; }
+  .stat-card-wide { grid-column: auto; }
+}
+
+@media (max-width: 640px) {
+  .stats-page { padding: 14px 12px 60px; }
+  .lang-bar-row { grid-template-columns: minmax(70px, 100px) 1fr 24px; gap: 8px; }
+  .week-chart { gap: 6px; height: 120px; }
+}
+
 /* Flashcard review page */
 .review-page { max-width: 720px; margin: 0 auto; padding: 22px 18px 80px; }
 .review-head {
