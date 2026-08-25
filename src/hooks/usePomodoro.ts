@@ -7,6 +7,7 @@ import {
   loadRun, saveRun, totalMs, nextMode, playChime, notify,
   addFocusSession, todaySessions,
 } from '../lib/pomodoro'
+import { addFocusRecord } from '../lib/pomodoroHistory'
 import type { PomodoroRun, PomodoroMode } from '../lib/pomodoro'
 
 export interface PomodoroApi {
@@ -78,6 +79,7 @@ export function usePomodoro(cfg: PomodoroSettings): PomodoroApi {
     if (finishedMode === 'focus') {
       notify('Focus complete', `Time for a ${next === 'long' ? 'long' : 'short'} break — you earned it.`)
       setDaily(addFocusSession())
+      addFocusRecord(c.focusMin)
     } else {
       notify('Break over', 'Ready to refocus?')
     }

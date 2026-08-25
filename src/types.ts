@@ -15,6 +15,8 @@ export interface Snippet {
   lastReviewedAt?: string
   /** Days until this snippet is next due; adjusted by review ratings (default 7). */
   reviewIntervalDays?: number
+  /** ISO 8601 — set once the snippet is moved to the trash (recoverable). */
+  deletedAt?: string
 }
 
 export interface SnippetVersion {
@@ -45,6 +47,8 @@ export interface Settings {
     model: string
   }
   pomodoro: PomodoroSettings
+  /** Auto-delete trashed snippets after this many days (from the moment they were trashed). */
+  trashRetentionDays: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -61,4 +65,5 @@ export const DEFAULT_SETTINGS: Settings = {
     sessionsBeforeLong: 4,
     autoStartNext: true,
   },
+  trashRetentionDays: 30,
 }

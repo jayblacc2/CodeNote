@@ -1,10 +1,14 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { Settings, ThemeMode, PomodoroSettings } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
 import { exportBackup, importBackup, storageStats, wipeAllData } from '../lib/storage'
 import { useToast } from '../components/toast'
 import { useConfirm } from '../components/confirm'
-import { IconShield, IconLock, IconCheck, IconMonitor, IconEye, IconEyeOff, IconDownload, IconUpload, IconX, IconSun, IconMoon } from '../components/icons'
+import { timeAgo } from '../lib/utils'
+import {
+  IconShield, IconLock, IconCheck, IconMonitor, IconEye, IconEyeOff,
+  IconDownload, IconUpload, IconX, IconSun, IconMoon, IconTimer, IconRotateCcw, IconTrash,
+} from '../components/icons'
 import type { StoreApi } from '../hooks/useStore'
 
 interface Props {
@@ -42,6 +46,60 @@ export function SettingsPage({ store }: Props) {
   const clamp = (v: string) => Math.max(1, parseInt(v, 10) || 1)
   const updatePomodoro = (patch: Partial<PomodoroSettings>) =>
     saveSettingsNow({ ...settings, pomodoro: { ...pm, ...patch } })
+
+  // ── Trash (deleted snippets) ─────────────────────────────────────
+  const trashItems = useMemo(
+    () => Object.values(store.trashed).sort((a, b) => (b.deletedAt ?? '').localeCompare(a.deletedAt ?? '')),
+    [store.trashed],
+  )
+  const [selecting, setSelecting] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+
+  const allSelected = trashItems.length > 0 && trashItems.every(s => selected.has(s.id))
+  const toggleSelected = (id: string) =>
+    setSelected(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  const toggleAll = () =>
+    setSelected(allSelected ? new Set() : new Set(trashItems.map(s => s.id)))
+
+  const setTrashRetention = (days: string) =>
+    saveSettingsNow({ ...settings, trashRetentionDays: clamp(days) })
+
+  const restoreMany = (ids: string[]) => {
+    if (!ids.length) return
+    store.restoreTrashedSnippets(ids)
+    setSelected(new Set())
+    toast(ids.length === 1 ? 'Snippet restored' : `${ids.length} snippets restored`, 'success')
+  }
+
+  const purgeMany = async (ids: string[]) => {
+    if (!ids.length) return
+    const ok = await confirm({
+      title: ids.length === 1 ? 'Delete this snippet forever?' : `Delete ${ids.length} snippets forever?`,
+      message: 'The selected snippet(s) will be permanently erased. This cannot be undone.',
+      confirmLabel: 'Delete forever',
+    })
+    if (!ok) return
+    store.purgeTrashedSnippets(ids)
+    setSelected(new Set())
+    toast(ids.length === 1 ? 'Snippet deleted forever' : `${ids.length} snippets deleted forever`, 'success')
+  }
+
+  const emptyTrashNow = async () => {
+    const ok = await confirm({
+      title: 'Empty the trash?',
+      message: 'Every trashed snippet will be permanently erased. This cannot be undone.',
+      confirmLabel: 'Empty trash',
+    })
+    if (!ok) return
+    store.emptyTrash()
+    setSelected(new Set())
+    toast('Trash emptied', 'success')
+  }
 
   const testConnection = async () => {
     setAiStatus({ state: 'testing' })
@@ -285,6 +343,104 @@ export function SettingsPage({ store }: Props) {
           Automatically start the next phase when a timer completes
         </label>
         <span className="hint">Tip: press <kbd>Ctrl/⌘</kbd>+<kbd>P</kbd> in the topbar to open the timer controls.</span>
+      </section>
+
+      {/* ── Trash (deleted snippets) ── */}
+      <section className="card settings-section">
+        <h2>Trash</h2>
+        <p className="section-sub">
+          Deleted snippets are kept here so you can recover them. Set a retention window below to automatically
+          empty the trash, or restore individual snippets at any time.
+        </p>
+
+        <div className="pomo-settings-grid">
+          <div className="field">
+            <label htmlFor="trash-retention">Keep deleted snippets (days)</label>
+            <input
+              id="trash-retention"
+              className="input"
+              type="number"
+              min={1}
+              max={365}
+              value={settings.trashRetentionDays}
+              onChange={e => setTrashRetention(e.target.value)}
+            />
+            <span className="hint">Snippets in the trash older than this are permanently deleted.</span>
+          </div>
+        </div>
+
+        <div className="history-toolbar">
+          <span className="history-count">{trashItems.length} item{trashItems.length === 1 ? '' : 's'} in trash</span>
+          <div className="history-toolbar-actions">
+            {trashItems.length > 0 && (
+              <button className="btn btn-danger btn-xs" onClick={emptyTrashNow}>
+                <IconTrash size={13} /> Empty trash
+              </button>
+            )}
+            <button
+              className={`btn btn-secondary btn-xs ${selecting ? 'active' : ''}`}
+              onClick={() => { setSelecting(v => !v); setSelected(new Set()) }}
+            >
+              {selecting ? 'Done' : 'Select'}
+            </button>
+          </div>
+        </div>
+
+        {trashItems.length === 0 ? (
+          <div className="history-empty">
+            Nothing in the trash. Delete a snippet from the library and it will appear here so you can recover it.
+          </div>
+        ) : (
+          <>
+            <div className="history-list">
+              {trashItems.map(s => (
+                <div className="history-row" key={s.id}>
+                  {selecting && (
+                    <input
+                      type="checkbox"
+                      aria-label="Select snippet"
+                      checked={selected.has(s.id)}
+                      onChange={() => toggleSelected(s.id)}
+                    />
+                  )}
+                  <span className="history-dot warn" aria-hidden />
+                  <div className="history-meta">
+                    <strong>{s.title || 'Untitled snippet'}</strong>
+                    <span>
+                      <IconTimer size={11} /> deleted {s.deletedAt ? timeAgo(s.deletedAt) : ''}
+                    </span>
+                  </div>
+                  <div className="history-actions">
+                    <button className="btn btn-secondary btn-xs" onClick={() => restoreMany([s.id])}>
+                      <IconRotateCcw size={13} /> Restore
+                    </button>
+                    <button className="btn btn-danger btn-xs" onClick={() => purgeMany([s.id])}>
+                      <IconTrash size={13} /> Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {selecting && (
+              <div className="history-bulk">
+                <span className="bulk-n">{selected.size} of {trashItems.length} selected</span>
+                <label className="bulk-select-all">
+                  <input type="checkbox" checked={allSelected} onChange={toggleAll} />
+                  Select all
+                </label>
+                <div className="history-bulk-actions">
+                  <button className="btn btn-secondary btn-xs" disabled={!selected.size} onClick={() => restoreMany([...selected])}>
+                    <IconRotateCcw size={13} /> Restore
+                  </button>
+                  <button className="btn btn-danger btn-xs" disabled={!selected.size} onClick={() => purgeMany([...selected])}>
+                    <IconTrash size={13} /> Delete forever
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </section>
 
       {/* ── Data & backup ── */}

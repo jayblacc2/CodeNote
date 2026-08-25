@@ -1,5 +1,7 @@
 import type { Snippet, SnippetVersion, Settings } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
+import { loadRecords, replaceAllRecords } from './pomodoroHistory'
+import { getTrashedList, setTrash } from './snippetTrash'
 
 const NS = 'codenote:v1:'
 const K_SNIPPETS = NS + 'snippets'
@@ -48,6 +50,7 @@ export function loadSettings(): Settings {
       theme: { mode: raw?.theme?.mode ?? DEFAULT_SETTINGS.theme.mode },
       ai: { ...DEFAULT_SETTINGS.ai, ...(raw?.ai ?? {}) },
       pomodoro: { ...DEFAULT_SETTINGS.pomodoro, ...(raw?.pomodoro ?? {}) },
+      trashRetentionDays: raw?.trashRetentionDays ?? DEFAULT_SETTINGS.trashRetentionDays,
     }
   } catch {
     return { ...DEFAULT_SETTINGS }
@@ -67,10 +70,14 @@ export function exportBackup(includeApiKey: boolean): void {
     exportedAt: new Date().toISOString(),
     data: {
       snippets: loadSnippets(),
+      trash: getTrashedList(),
       history: JSON.parse(localStorage.getItem(NS + 'history') ?? '{}'),
+      pomodoroRecords: loadRecords(),
       settings: {
         theme: loadSettings().theme,
         ...(includeApiKey ? { ai: loadSettings().ai } : {}),
+        pomodoro: loadSettings().pomodoro,
+        trashRetentionDays: loadSettings().trashRetentionDays,
       },
     },
   }
@@ -90,9 +97,15 @@ export function importBackup(jsonText: string): boolean {
     if (!d || typeof d !== 'object' || !d.snippets) return false
 
     localStorage.setItem(K_SNIPPETS, JSON.stringify(d.snippets))
+    if (Array.isArray(d.trash)) {
+      const obj: Record<string, Snippet> = {}
+      for (const s of d.trash) if (s && typeof s.id === 'string') obj[s.id] = s
+      setTrash(obj)
+    }
     if (d.history && typeof d.history === 'object') {
       localStorage.setItem(NS + 'history', JSON.stringify(d.history))
     }
+    if (Array.isArray(d.pomodoroRecords)) replaceAllRecords(d.pomodoroRecords)
     if (d.settings?.theme) {
       const cur = loadSettings()
       saveSettings({ ...cur, theme: d.settings.theme })
@@ -104,6 +117,10 @@ export function importBackup(jsonText: string): boolean {
     if (d.settings?.pomodoro) {
       const cur = loadSettings()
       saveSettings({ ...cur, pomodoro: { ...cur.pomodoro, ...d.settings.pomodoro } })
+    }
+    if (typeof d.settings?.trashRetentionDays === 'number') {
+      const cur = loadSettings()
+      saveSettings({ ...cur, trashRetentionDays: d.settings.trashRetentionDays })
     }
     return true
   } catch {

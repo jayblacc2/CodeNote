@@ -6,7 +6,8 @@ import { useMemo } from 'react'
 import type { StoreApi } from '../hooks/useStore'
 import { LANGUAGES } from '../lib/languages'
 import { countDue } from '../lib/review'
-import { IconChartBar } from '../components/icons'
+import { loadRecords, formatRecordDate } from '../lib/pomodoroHistory'
+import { IconChartBar, IconTimer } from '../components/icons'
 
 interface Props {
   store: StoreApi
@@ -57,6 +58,19 @@ export function StatsPage({ store }: Props) {
   const maxWeek = Math.max(1, ...byWeek.map(b => b.count))
   const due = useMemo(() => countDue(store.snippets, now), [store.snippets, now])
 
+  const pomo = useMemo(() => {
+    const records = loadRecords()
+    const weekAgo = now - WEEK_MS
+    const week = records.filter(r => Date.parse(r.completedAt) >= weekAgo)
+    return {
+      totalSessions: records.length,
+      totalMinutes: records.reduce((a, r) => a + r.durationMin, 0),
+      weekSessions: week.length,
+      weekMinutes: week.reduce((a, r) => a + r.durationMin, 0),
+      recent: records.slice(0, 5),
+    }
+  }, [now])
+
   const totals = [
     { label: 'Snippets', value: String(all.length) },
     { label: 'Favorites', value: String(all.filter(s => s.favorite).length) },
@@ -84,6 +98,32 @@ export function StatsPage({ store }: Props) {
           </div>
         ))}
       </div>
+
+      <section className="stat-card stat-card-wide pomo-prod-card" aria-label="Pomodoro productivity">
+        <h3>Focus productivity</h3>
+        <div className="pomo-prod-stats">
+          <div className="stat-box"><div className="stat-num">{pomo.totalSessions}</div><div className="stat-label">Focus sessions</div></div>
+          <div className="stat-box"><div className="stat-num">{pomo.weekSessions}</div><div className="stat-label">This week</div></div>
+          <div className="stat-box"><div className="stat-num">{pomo.totalMinutes}</div><div className="stat-label">Total minutes</div></div>
+          <div className="stat-box"><div className="stat-num">{pomo.weekMinutes}</div><div className="stat-label">This week (min)</div></div>
+        </div>
+
+        {pomo.recent.length > 0 ? (
+          <div className="history-list">
+            {pomo.recent.map(r => (
+              <div className="history-row" key={r.id}>
+                <span className="history-dot ok" aria-hidden />
+                <div className="history-meta">
+                  <strong>{formatRecordDate(r.completedAt)}</strong>
+                  <span><IconTimer size={11} /> {r.durationMin} min focus</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="stat-card-empty">No focus sessions yet — run a Pomodoro timer and your progress appears here.</p>
+        )}
+      </section>
 
       {all.length === 0 ? (
         <div className="empty-state">
