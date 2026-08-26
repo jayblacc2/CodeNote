@@ -1,0 +1,9 @@
+# Never cache the service worker so updates propagate on next visit
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+# Basic security headers for the whole app
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

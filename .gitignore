@@ -2,3 +2,18 @@ node_modules
 dist
 *.local
 .DS_Store
+
+# IDE / agent artifacts
+.trae
+.vscode
+.idea
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+*.log

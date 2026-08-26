@@ -1,0 +1,26 @@
+{
+  "name": "CodeNote — Private Code Snippets & Notes",
+  "short_name": "CodeNote",
+  "description": "Private, local-first code snippets & notes with AI refactoring. Your data never leaves your browser.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0e12",
+  "theme_color": "#05070a",
+  "categories": ["developer tools", "productivity"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "64x64",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
