@@ -1,6 +1,6 @@
 // Shared store: React state mirrored to localStorage (debounced writes).
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Snippet, Settings } from '../types'
 import {
   loadSnippets,
@@ -139,22 +139,25 @@ export function useStore(): StoreApi {
     })
   }, [])
 
-  return {
-    snippets,
-    trashed,
-    settings,
-    createNewSnippet,
-    updateSnippet,
-    deleteSnippet,
-    restoreSnippet,
-    restoreTrashedSnippets,
-    purgeTrashedSnippets,
-    emptyTrash,
-    toggleFavorite,
-    updateSettings,
-    markReviewed,
-    setReviewInterval,
-  }
+  return useMemo(
+    () => ({
+      snippets,
+      trashed,
+      settings,
+      createNewSnippet,
+      updateSnippet,
+      deleteSnippet,
+      restoreSnippet,
+      restoreTrashedSnippets,
+      purgeTrashedSnippets,
+      emptyTrash,
+      toggleFavorite,
+      updateSettings,
+      markReviewed,
+      setReviewInterval,
+    }),
+    [snippets, trashed, settings],
+  )
 }
 
 export { newId }

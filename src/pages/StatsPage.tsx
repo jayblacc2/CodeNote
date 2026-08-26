@@ -2,7 +2,7 @@
 // no extra persistence. Shows totals, language mix, top tags and a simple
 // "snippets per week" timeline.
 
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import type { StoreApi } from '../hooks/useStore'
 import { LANGUAGES } from '../lib/languages'
 import { countDue } from '../lib/review'
@@ -21,7 +21,7 @@ function weekLabel(end: Date): string {
   return `${start.getMonth() + 1}/${start.getDate()}`
 }
 
-export function StatsPage({ store }: Props) {
+export const StatsPage = memo(function StatsPage({ store }: Props) {
   const all = useMemo(() => Object.values(store.snippets), [store.snippets])
   const now = useMemo(() => Date.now(), [])
 
@@ -180,4 +180,4 @@ export function StatsPage({ store }: Props) {
       )}
     </main>
   )
-}
+})

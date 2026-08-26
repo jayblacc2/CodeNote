@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { memo, useMemo, useRef, useState } from 'react'
 import type { Settings, ThemeMode, PomodoroSettings } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
 import { exportBackup, importBackup, storageStats, wipeAllData } from '../lib/storage'
@@ -27,7 +27,7 @@ const THEME_OPTIONS: { value: ThemeMode; label: string; hint: string }[] = [
   { value: 'light', label: 'Light', hint: 'Paper Ink' },
 ]
 
-export function SettingsPage({ store }: Props) {
+export const SettingsPage = memo(function SettingsPage({ store }: Props) {
   const { settings, updateSettings } = store
   const toast = useToast()
   const confirm = useConfirm()
@@ -490,4 +490,4 @@ export function SettingsPage({ store }: Props) {
       </p>
     </div>
   )
-}
+})

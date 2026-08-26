@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Snippet } from '../types'
 import { SnippetCard } from '../components/SnippetCard'
 import { LANGUAGES } from '../lib/languages'
@@ -12,7 +12,7 @@ interface Props {
   onOpen: (id: string) => void
 }
 
-export function LibraryPage({ store, onOpen }: Props) {
+export const LibraryPage = memo(function LibraryPage({ store, onOpen }: Props) {
   const searchRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [langFilter, setLangFilter] = useState<string>('all')
@@ -265,5 +265,5 @@ export function LibraryPage({ store, onOpen }: Props) {
       )}
     </div>
   )
-}
+})
 

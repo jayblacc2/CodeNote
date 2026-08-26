@@ -14,7 +14,14 @@ export function usePersistedState<T>(
   const saveRef = useRef(save)
   saveRef.current = save
 
+  // Skip the mount-time write: the init value was just read from localStorage,
+  // so persisting it back would be pointless I/O on every app boot.
+  const firstRef = useRef(true)
   useEffect(() => {
+    if (firstRef.current) {
+      firstRef.current = false
+      return
+    }
     saveRef.current(value)
   }, [value])
 

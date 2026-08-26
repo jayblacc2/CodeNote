@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Snippet } from '../types'
 import { highlight, normalizeLang } from '../lib/highlight'
@@ -18,11 +18,11 @@ interface Props {
   style?: CSSProperties
 }
 
-export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete, onRestore, style }: Props) {
+export const SnippetCard = memo(function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete, onRestore, style }: Props) {
   const toast = useToast()
   const [copied, setCopied] = useState(false)
 
-  const previewLines = s.code.split('\n').slice(0, 12).join('\n')
+  const previewLines = useMemo(() => s.code.split('\n').slice(0, 12).join('\n'), [s.code])
   const previewHtml = useMemo(() => {
     try {
       return highlight(previewLines, s.language)
@@ -117,4 +117,4 @@ export function SnippetCard({ snippet: s, onOpen, onToggleFavorite, onDelete, on
       </div>
     </article>
   )
-}
+})

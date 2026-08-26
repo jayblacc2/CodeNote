@@ -3,7 +3,7 @@
 // the code, and lets the user "Reveal" to compare. "Know it" stamps
 // lastReviewedAt; "See again" leaves the snippet in the queue for now.
 
-import { useEffect, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import type { StoreApi } from '../hooks/useStore'
 import { useReviewSession } from '../hooks/useReviewSession'
 import { buildQueue, dueLabel, nextInterval, type ReviewRating } from '../lib/review'
@@ -17,7 +17,7 @@ interface Props {
   onOpen: (id: string) => void
 }
 
-export function ReviewPage({ store, onOpen }: Props) {
+export const ReviewPage = memo(function ReviewPage({ store, onOpen }: Props) {
   const toast = useToast()
   const queue = useMemo(() => buildQueue(store.snippets), [store.snippets])
   const [revealed, setRevealed] = useState(false)
@@ -185,4 +185,4 @@ export function ReviewPage({ store, onOpen }: Props) {
       </p>
     </main>
   )
-}
+})

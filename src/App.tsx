@@ -50,6 +50,10 @@ export function App() {
     setRoute(r)
   }, [])
 
+  // Stable callbacks so memoized pages can skip re-renders on timer ticks
+  const openEditor = useCallback((id: string) => navigate({ name: 'editor', id }), [navigate])
+  const backToLibrary = useCallback(() => navigate({ name: 'library' }), [navigate])
+
   // Close the mobile nav dropdown on outside click or Escape
   const navWrapRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -263,13 +267,13 @@ export function App() {
 
       <div className="route-fade" key={`${route.name}:${route.name === 'editor' ? route.id : ''}`}>
         {route.name === 'library' && (
-          <LibraryPage store={store} onOpen={id => navigate({ name: 'editor', id })} />
+          <LibraryPage store={store} onOpen={openEditor} />
         )}
         {route.name === 'editor' && (
-          <EditorPage id={route.id} store={store} onBack={() => navigate({ name: 'library' })} />
+          <EditorPage id={route.id} store={store} onBack={backToLibrary} />
         )}
         {route.name === 'settings' && <SettingsPage store={store} />}
-        {route.name === 'review' && <ReviewPage store={store} onOpen={id => navigate({ name: 'editor', id })} />}
+        {route.name === 'review' && <ReviewPage store={store} onOpen={openEditor} />}
         {route.name === 'stats' && <StatsPage store={store} />}
       </div>
 

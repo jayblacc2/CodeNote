@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import type { Snippet, SnippetVersion } from '../types'
 import { detectLanguage } from '../lib/detect'
 import { refactorCode } from '../lib/ai'
@@ -31,7 +31,7 @@ type AiState =
   | { status: 'done'; code: string; explanation: string; error?: never }
   | { status: 'error'; error: string }
 
-export function EditorPage({ id, store, onBack }: Props) {
+export const EditorPage = memo(function EditorPage({ id, store, onBack }: Props) {
   const snippet = store.snippets[id]
   const settings = store.settings
   const toast = useToast()
@@ -386,4 +386,4 @@ export function EditorPage({ id, store, onBack }: Props) {
       )}
     </div>
   )
-}
+})
