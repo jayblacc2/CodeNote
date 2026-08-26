@@ -925,23 +925,23 @@ textarea { resize: vertical; }
 .shortcut-desc { font-size: 13px; color: var(--text-2); }
 
 @media (max-width: 640px) {
-  .topbar { gap: 6px; padding: 8px 10px; }
+  .topbar { gap: 5px; padding: 8px 10px; }
   /* Primary nav moves into the dropdown button; hide the desktop tab strip */
   .nav-tabs { display: none; }
   .nav-menu-wrap { display: flex; }
-  .nav-menu-btn { width: 44px; height: 44px; }
+  .nav-menu-btn { width: 38px; height: 30px; }
   .nav-menu-btn.active { color: var(--accent); background: var(--bg-hover); }
   /* Theme toggle lives inside the dropdown on mobile */
   .topbar .theme-btn { display: none; }
   .cmdk-trigger .cmdk-key { display: none; }
-  .cmdk-trigger { width: 44px; height: 44px; padding: 0; justify-content: center; }
-  /* Pomodoro collapses to an icon-only 44px target (ring + chevron) */
-  .pomo-pill { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .cmdk-trigger { width: 38px; height: 38px; padding: 0; justify-content: center; }
+  /* Pomodoro collapses to an icon-only target (ring + chevron) */
+  .pomo-pill { width: 38px; height: 38px; padding: 0; justify-content: center; }
   .pomo-pill .pomo-time { display: none; }
-  .pomo-more { width: 44px; height: 44px; }
-  /* Topbar "New" collapses to an icon-only 44px target; the library
+  .pomo-more { width: 38px; height: 38px; }
+  /* Topbar "New" collapses to an icon-only target; the library
      empty-state CTA (also .btn-primary) keeps its label via .topbar scope */
-  .topbar .btn-primary { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .topbar .btn-primary { width: 38px; height: 38px; padding: 0; justify-content: center; }
   .topbar .btn-primary .label { display: none; }
   .brand .brand-name { margin: 0; line-height: 1; display: none; }
 
