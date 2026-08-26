@@ -4,8 +4,13 @@ import { SnippetCard } from '../components/SnippetCard'
 import { LANGUAGES } from '../lib/languages'
 import { IconSearch, IconPlus, IconStar, IconArrowUpDown, IconX } from '../components/icons'
 import type { StoreApi } from '../hooks/useStore'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
 type SortKey = 'updated' | 'created' | 'title' | 'favorite'
+
+const PAGE_DESKTOP = 6
+const PAGE_MOBILE = 4
+const MOBILE_QUERY = '(max-width: 640px)'
 
 interface Props {
   store: StoreApi
@@ -19,6 +24,17 @@ export const LibraryPage = memo(function LibraryPage({ store, onOpen }: Props) {
   const [tagFilter, setTagFilter] = useState<string>('all')
   const [favOnly, setFavOnly] = useState(false)
   const [sort, setSort] = useState<SortKey>('updated')
+
+  // Page size is viewport-dependent: 6 cards per page on desktop, 4 on mobile.
+  const isMobile = useMediaQuery(MOBILE_QUERY)
+  const pageSize = isMobile ? PAGE_MOBILE : PAGE_DESKTOP
+  const [limit, setLimit] = useState(pageSize)
+
+  // Reset to a full first page whenever the filter/sort/viewport changes, so a
+  // shrinking result set never leaves the user stranded on a sparse page.
+  useEffect(() => {
+    setLimit(pageSize)
+  }, [pageSize, query, langFilter, tagFilter, favOnly, sort])
 
   const createNew = () => {
     const s = store.createNewSnippet()
@@ -74,6 +90,17 @@ export const LibraryPage = memo(function LibraryPage({ store, onOpen }: Props) {
   const favorites = filtered.filter(s => s.favorite)
   const rest = filtered.filter(s => !s.favorite)
   const pinnedVisible = favorites.length > 0 && (sort === 'updated' || sort === 'created')
+
+  const restVisible = rest.slice(0, limit)
+  const restHidden = rest.length - restVisible.length
+  const loadMore = () => setLimit(l => l + pageSize)
+
+  const pagerBtn = restHidden > 0 ? (
+    <button className="load-more" onClick={loadMore} aria-label="Load more snippets">
+      <IconPlus size={13} /> Load {isMobile ? PAGE_MOBILE : PAGE_DESKTOP} more
+      <span className="lm-count">+{restHidden}</span>
+    </button>
+  ) : null
 
   return (
     <div className="page">
@@ -138,6 +165,7 @@ export const LibraryPage = memo(function LibraryPage({ store, onOpen }: Props) {
             #{tag} <span className="cnt">{count}</span>
           </button>
         ))}
+        {pagerBtn}
       </div>
 
       {filtered.length === 0 ? (
@@ -254,13 +282,14 @@ export const LibraryPage = memo(function LibraryPage({ store, onOpen }: Props) {
             </>
           )}
           <div className="snippet-grid">
-            {rest.map((s, i) => <SnippetCard
+            {restVisible.map((s, i) => <SnippetCard
               key={s.id}
               snippet={s}
               style={{ ['--i' as string]: i } as React.CSSProperties}
               onOpen={onOpen} onToggleFavorite={store.toggleFavorite} onDelete={store.deleteSnippet} onRestore={store.restoreSnippet}
             />)}
           </div>
+          {pagerBtn && <div className="pager-bottom">{pagerBtn}</div>}
         </>
       )}
     </div>

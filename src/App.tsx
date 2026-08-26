@@ -251,6 +251,15 @@ export function App() {
                 <IconSettings size={16} />
                 <span>Settings</span>
               </button>
+              <button
+                role="menuitem"
+                className="nav-dropdown-item"
+                onClick={() => { setNavMenuOpen(false); setCmdkOpen(true) }}
+              >
+                <IconCommand size={16} />
+                <span>Command palette</span>
+                <span className="cmdk-key-mini">{MOD_KEY} K</span>
+              </button>
               <div className="nav-dropdown-sep" role="separator" />
               <button
                 role="menuitem"
