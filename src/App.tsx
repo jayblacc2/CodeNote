@@ -117,7 +117,7 @@ export function App() {
   const toggleTheme = () => {
     const mode = store.settings.theme.mode
     const dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    store.saveSettingsNow({ ...store.settings, theme: { mode: dark ? 'light' : 'dark' } })
+    store.updateSettings({ theme: { mode: dark ? 'light' : 'dark' } })
   }
 
   const darkNow = (() => {

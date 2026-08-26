@@ -9,6 +9,7 @@ import {
   scheduleSaveSnippets,
   deleteSnippetById,
 } from '../lib/storage'
+import { usePersistedState } from './usePersistedState'
 import { deleteHistory } from '../lib/versionStore'
 import { createSnippet, newId } from '../lib/utils'
 import {
@@ -31,26 +32,23 @@ export interface StoreApi {
   purgeTrashedSnippets: (ids: string[]) => void
   emptyTrash: () => void
   toggleFavorite: (id: string) => void
-  saveSettingsNow: (s: Settings) => void
+  updateSettings: (patch: Partial<Settings>) => void
   markReviewed: (id: string, intervalDays: number) => void
   /** Adjust only the review interval; keeps the snippet due today (for "again"). */
   setReviewInterval: (id: string, intervalDays: number) => void
 }
 
 export function useStore(): StoreApi {
-  const [snippets, setSnippets] = useState<Record<string, Snippet>>(() => loadSnippets())
-  const [settings, setSettings] = useState<Settings>(() => loadSettings())
+  // Persistence is write-through: snippets debounced (300ms, storage.ts),
+  // settings immediate. Keeps state ↔ localStorage in sync automatically.
+  const [snippets, setSnippets] = usePersistedState<Record<string, Snippet>>(loadSnippets, scheduleSaveSnippets)
+  const [settings, setSettings] = usePersistedState<Settings>(loadSettings, saveSettings)
   const [trashed, setTrashed] = useState<Record<string, Snippet>>(() => {
     applyTrashRetention(loadSettings().trashRetentionDays)
     return loadTrash()
   })
   const storeRef = useRef(snippets)
   storeRef.current = snippets
-
-  // Debounced persistence of the whole snippet map (300ms coalesced in storage.ts)
-  useEffect(() => {
-    scheduleSaveSnippets(storeRef.current)
-  }, [snippets])
 
   // Trash retention sweep: purge trashed snippets older than the retention window
   useEffect(() => {
@@ -121,9 +119,8 @@ export function useStore(): StoreApi {
     })
   }, [])
 
-  const saveSettingsNow = useCallback((s: Settings) => {
-    saveSettings(s)
-    setSettings(s)
+  const updateSettings = useCallback((patch: Partial<Settings>) => {
+    setSettings(prev => ({ ...prev, ...patch }))
   }, [])
 
   const markReviewed = useCallback((id: string, intervalDays: number) => {
@@ -154,7 +151,7 @@ export function useStore(): StoreApi {
     purgeTrashedSnippets,
     emptyTrash,
     toggleFavorite,
-    saveSettingsNow,
+    updateSettings,
     markReviewed,
     setReviewInterval,
   }

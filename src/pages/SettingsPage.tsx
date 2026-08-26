@@ -28,7 +28,7 @@ const THEME_OPTIONS: { value: ThemeMode; label: string; hint: string }[] = [
 ]
 
 export function SettingsPage({ store }: Props) {
-  const { settings, saveSettingsNow } = store
+  const { settings, updateSettings } = store
   const toast = useToast()
   const confirm = useConfirm()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -40,12 +40,12 @@ export function SettingsPage({ store }: Props) {
   const ai = settings.ai
   const pm = { ...DEFAULT_SETTINGS.pomodoro, ...settings.pomodoro }
 
-  const update = (patch: Partial<Settings>) => saveSettingsNow({ ...settings, ...patch })
+  const update = (patch: Partial<Settings>) => updateSettings(patch)
 
   // Number inputs emit strings; normalize to a sane integer range
   const clamp = (v: string) => Math.max(1, parseInt(v, 10) || 1)
   const updatePomodoro = (patch: Partial<PomodoroSettings>) =>
-    saveSettingsNow({ ...settings, pomodoro: { ...pm, ...patch } })
+    updateSettings({ pomodoro: { ...pm, ...patch } })
 
   // ── Trash (deleted snippets) ─────────────────────────────────────
   const trashItems = useMemo(
@@ -67,7 +67,7 @@ export function SettingsPage({ store }: Props) {
     setSelected(allSelected ? new Set() : new Set(trashItems.map(s => s.id)))
 
   const setTrashRetention = (days: string) =>
-    saveSettingsNow({ ...settings, trashRetentionDays: clamp(days) })
+    updateSettings({ trashRetentionDays: clamp(days) })
 
   const restoreMany = (ids: string[]) => {
     if (!ids.length) return

@@ -5,7 +5,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { StoreApi } from '../hooks/useStore'
-import { buildQueue, dueLabel, nextInterval, type ReviewItem, type ReviewRating } from '../lib/review'
+import { useReviewSession } from '../hooks/useReviewSession'
+import { buildQueue, dueLabel, nextInterval, type ReviewRating } from '../lib/review'
 import { CodeBlock } from '../components/CodeBlock'
 import { renderMarkdown } from '../lib/markdown'
 import { useToast } from '../components/toast'
@@ -20,22 +21,11 @@ export function ReviewPage({ store, onOpen }: Props) {
   const toast = useToast()
   const queue = useMemo(() => buildQueue(store.snippets), [store.snippets])
   const [revealed, setRevealed] = useState(false)
-  // Items already dealt with this session — removed from the visible queue,
-  // so the "current" card is always the first one still left.
-  const [done, setDone] = useState<Set<string>>(new Set())
-
-  const visibleQueue = queue.filter(item => !done.has(item.snippet.id))
-  const current: ReviewItem | undefined = visibleQueue[0]
-  const total = queue.length
-  const reviewed = total - visibleQueue.length
+  const session = useReviewSession(queue)
+  const { current, total } = session
 
   const finish = () => {
-    if (!current) return
-    setDone(prev => {
-      const next = new Set(prev)
-      next.add(current.snippet.id)
-      return next
-    })
+    session.finish()
     setRevealed(false)
   }
 
@@ -103,7 +93,7 @@ export function ReviewPage({ store, onOpen }: Props) {
             <IconCheck size={48} />
             <h2>You're all caught up!</h2>
             <p>You reviewed {total} snippet{total === 1 ? '' : 's'} this session. Come back later for more.</p>
-            <button className="btn btn-primary" onClick={() => { setDone(new Set()); setRevealed(false) }}>
+            <button className="btn btn-primary" onClick={() => { session.restart(); setRevealed(false) }}>
               <IconRotateCcw size={15} /> Restart session
             </button>
           </div>
@@ -112,7 +102,6 @@ export function ReviewPage({ store, onOpen }: Props) {
   }
 
   const s = current.snippet
-  const progress = `${Math.min(reviewed + 1, total)} / ${total}`
 
   return (
     <main className="page review-page" aria-labelledby="review-h1">
@@ -120,7 +109,7 @@ export function ReviewPage({ store, onOpen }: Props) {
 
       <div className="review-head">
         <div className="review-head-meta">
-          <span className="review-progress">{progress}</span>
+          <span className="review-progress">{session.progress}</span>
           <span className={`review-status ${current.overdueDays > 0 ? 'overdue' : 'on-time'}`}>
             {dueLabel(current)}
           </span>

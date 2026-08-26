@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { IconCheck } from './icons'
-import { setStorageErrorHandler } from '../lib/storage'
+import { setStorageErrorHandler } from '../lib/storageEvents'
 
 interface ToastItem {
   id: number

@@ -2,6 +2,7 @@ import type { Snippet, SnippetVersion, Settings } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
 import { loadRecords, replaceAllRecords } from './pomodoroHistory'
 import { getTrashedList, setTrash } from './snippetTrash'
+import { emitStorageError } from './storageEvents'
 
 const NS = 'codenote:v1:'
 const K_SNIPPETS = NS + 'snippets'
@@ -16,19 +17,11 @@ export function loadSnippets(): Record<string, Snippet> {
   }
 }
 
-type StorageErrorHandler = (message: string) => void
-let onStorageError: StorageErrorHandler = () => {}
-
-/** Lets the UI layer surface storage failures (e.g. quota) as toasts. */
-export function setStorageErrorHandler(fn: StorageErrorHandler) {
-  onStorageError = fn
-}
-
 function persistSnippets(all: Record<string, Snippet>) {
   try {
     localStorage.setItem(K_SNIPPETS, JSON.stringify(all))
   } catch {
-    onStorageError('Local storage is full. Export a backup and remove old snippets to free space.')
+    emitStorageError('Local storage is full. Export a backup and remove old snippets to free space.')
   }
 }
 
