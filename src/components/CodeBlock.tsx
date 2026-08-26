@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { highlight } from '../lib/highlight'
+import { highlight, normalizeLang } from '../lib/highlight'
 import { copyToClipboard } from '../lib/clipboard'
 import { useToast } from './toast'
 import { IconCopy, IconCheck } from './icons'
@@ -18,6 +18,7 @@ export function CodeBlock({ code, language, maxHeight = 560, showLineNumbers = f
 
   const html = useMemo(() => highlight(code, language), [code, language])
   const lines = useMemo(() => code.split('\n').length, [code])
+  const cssLang = useMemo(() => normalizeLang(language), [language])
 
   const onCopy = async () => {
     if (await copyToClipboard(code)) {
@@ -42,9 +43,14 @@ export function CodeBlock({ code, language, maxHeight = 560, showLineNumbers = f
       </button>
       <pre style={{ maxHeight }} className={showLineNumbers ? 'line-numbers' : undefined}>
         <code
-          className={`language-${language}`}
+          className={`language-${cssLang}`}
           dangerouslySetInnerHTML={{ __html: html }}
         />
+        {showLineNumbers && (
+          <span className="line-numbers-rows" aria-hidden="true">
+            {Array.from({ length: lines }, (_, i) => <span key={i} />)}
+          </span>
+        )}
       </pre>
     </div>
   )

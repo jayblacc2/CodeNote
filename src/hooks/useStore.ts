@@ -47,10 +47,9 @@ export function useStore(): StoreApi {
   const storeRef = useRef(snippets)
   storeRef.current = snippets
 
-  // Debounced persistence of the whole snippet map
+  // Debounced persistence of the whole snippet map (300ms coalesced in storage.ts)
   useEffect(() => {
-    const t = setTimeout(() => scheduleSaveSnippets(storeRef.current), 200)
-    return () => clearTimeout(t)
+    scheduleSaveSnippets(storeRef.current)
   }, [snippets])
 
   // Trash retention sweep: purge trashed snippets older than the retention window

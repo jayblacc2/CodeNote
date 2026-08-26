@@ -16,18 +16,43 @@ export function loadSnippets(): Record<string, Snippet> {
   }
 }
 
+type StorageErrorHandler = (message: string) => void
+let onStorageError: StorageErrorHandler = () => {}
+
+/** Lets the UI layer surface storage failures (e.g. quota) as toasts. */
+export function setStorageErrorHandler(fn: StorageErrorHandler) {
+  onStorageError = fn
+}
+
 function persistSnippets(all: Record<string, Snippet>) {
   try {
     localStorage.setItem(K_SNIPPETS, JSON.stringify(all))
   } catch {
-    alert('Local storage is full. Export a backup and remove old snippets to free space.')
+    onStorageError('Local storage is full. Export a backup and remove old snippets to free space.')
   }
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null
+let pendingSave: Record<string, Snippet> | null = null
 export function scheduleSaveSnippets(all: Record<string, Snippet>) {
+  pendingSave = all
   if (saveTimer) clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => persistSnippets(all), 300)
+  saveTimer = setTimeout(() => {
+    pendingSave = null
+    persistSnippets(all)
+  }, 300)
+}
+
+/** Flush any pending debounced write synchronously (used before reading storage). */
+export function flushSnippets() {
+  if (saveTimer) {
+    clearTimeout(saveTimer)
+    saveTimer = null
+  }
+  if (pendingSave) {
+    persistSnippets(pendingSave)
+    pendingSave = null
+  }
 }
 export function saveSnippetNow(snippet: Snippet) {
   const all = loadSnippets()
@@ -64,6 +89,7 @@ export function saveSettings(s: Settings) {
 // ── Backup export / import ──────────────────────────────────────────────────
 
 export function exportBackup(includeApiKey: boolean): void {
+  flushSnippets()
   const payload = {
     app: 'codenote',
     schema: 1,

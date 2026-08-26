@@ -387,6 +387,39 @@
   tab-size: 2;
 }
 
+/* Line numbers (CodeBlock): manual rows matching Prism's standard gutter layout */
+.code-highlighted pre.line-numbers {
+  position: relative;
+  padding-left: 3.8em;
+}
+.code-highlighted pre.line-numbers > code {
+  display: block;
+  white-space: pre;
+}
+.code-highlighted .line-numbers-rows {
+  position: absolute;
+  pointer-events: none;
+  top: 16px;
+  left: 0;
+  width: 3em;
+  letter-spacing: -1px;
+  border-right: 1px solid var(--border);
+  counter-reset: linenumber;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.code-highlighted .line-numbers-rows > span {
+  display: block;
+  counter-increment: linenumber;
+}
+.code-highlighted .line-numbers-rows > span::before {
+  content: counter(linenumber);
+  display: block;
+  padding-right: 0.8em;
+  text-align: right;
+  color: var(--text-3);
+}
+
 /* Notes */
 .notes-section { margin-bottom: 18px; }
 .notes-tabs { display: inline-flex; align-items: center; gap: 2px; background: var(--bg-inset); border-radius: var(--r-md); padding: 3px; }

@@ -64,10 +64,16 @@ export function usePomodoro(cfg: PomodoroSettings): PomodoroApi {
   }, [])
 
   // Completion detection (fires exactly once per phase)
+  const handledEndAtRef = useRef<number | null>(null)
   useEffect(() => {
     if (!run.running || run.endAt == null) return
     const remaining = run.endAt - now
-    if (remaining > 0) return
+    if (remaining > 0) {
+      handledEndAtRef.current = null
+      return
+    }
+    if (handledEndAtRef.current === run.endAt) return
+    handledEndAtRef.current = run.endAt
 
     const c = cfgRef.current
     const finishedMode = run.mode

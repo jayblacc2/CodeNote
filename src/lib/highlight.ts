@@ -37,9 +37,10 @@ if (!Prism.languages.vue) {
 }
 
 export function highlight(code: string, lang: string): string {
-  const grammar = Prism.languages[lang] ?? Prism.languages.plaintext
+  const normalized = normalizeLang(lang)
+  const grammar = Prism.languages[normalized] ?? Prism.languages.plaintext
   try {
-    return Prism.highlight(code, grammar, lang)
+    return Prism.highlight(code, grammar, normalized)
   } catch {
     return escapeHtml(code)
   }

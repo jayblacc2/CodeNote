@@ -19,35 +19,24 @@ interface Props {
 export function ReviewPage({ store, onOpen }: Props) {
   const toast = useToast()
   const queue = useMemo(() => buildQueue(store.snippets), [store.snippets])
-  const [index, setIndex] = useState(0)
   const [revealed, setRevealed] = useState(false)
-  // Tracks the items the user explicitly deferred so we don't re-show
-  // them this session, but new items in the queue can still be added.
-  const [skipped, setSkipped] = useState<Set<string>>(new Set())
+  // Items already dealt with this session — removed from the visible queue,
+  // so the "current" card is always the first one still left.
+  const [done, setDone] = useState<Set<string>>(new Set())
 
-  // Reset when the underlying queue shrinks (e.g. deletion)
-  useEffect(() => {
-    if (index >= queue.length) setIndex(0)
-  }, [queue.length, index])
-
-  const visibleQueue = queue.filter(item => !skipped.has(item.snippet.id))
-  const current: ReviewItem | undefined = visibleQueue[index]
-  const completed = skipped.size + (current ? 0 : visibleQueue.length - index)
+  const visibleQueue = queue.filter(item => !done.has(item.snippet.id))
+  const current: ReviewItem | undefined = visibleQueue[0]
   const total = queue.length
+  const reviewed = total - visibleQueue.length
 
-  const advance = () => {
-    setRevealed(false)
-    setIndex(i => i + 1)
-  }
-
-  const onSkip = () => {
+  const finish = () => {
     if (!current) return
-    setSkipped(prev => {
+    setDone(prev => {
       const next = new Set(prev)
       next.add(current.snippet.id)
       return next
     })
-    advance()
+    setRevealed(false)
   }
 
   /** Rate the current snippet: again → shorter interval + stays due today. */
@@ -57,17 +46,12 @@ export function ReviewPage({ store, onOpen }: Props) {
     const interval = nextInterval(s.reviewIntervalDays, rating)
     if (rating === 'again') {
       store.setReviewInterval(s.id, interval)
-      setSkipped(prev => {
-        const next = new Set(prev)
-        next.add(s.id)
-        return next
-      })
       toast(`"${s.title || 'Untitled'}" — will ask again, sooner`, 'info')
     } else {
       store.markReviewed(s.id, interval)
       toast(`"${s.title || 'Untitled'}" — next review in ${interval} day${interval === 1 ? '' : 's'}`, 'success')
     }
-    advance()
+    finish()
   }
 
   // Keyboard: Space/Enter to reveal, ← Again, Space Good, → Easy
@@ -92,7 +76,7 @@ export function ReviewPage({ store, onOpen }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  })
+  }, [current, revealed])
 
   if (total === 0) {
     return (
@@ -119,7 +103,7 @@ export function ReviewPage({ store, onOpen }: Props) {
             <IconCheck size={48} />
             <h2>You're all caught up!</h2>
             <p>You reviewed {total} snippet{total === 1 ? '' : 's'} this session. Come back later for more.</p>
-            <button className="btn btn-primary" onClick={() => { setIndex(0); setSkipped(new Set()); setRevealed(false) }}>
+            <button className="btn btn-primary" onClick={() => { setDone(new Set()); setRevealed(false) }}>
               <IconRotateCcw size={15} /> Restart session
             </button>
           </div>
@@ -128,7 +112,7 @@ export function ReviewPage({ store, onOpen }: Props) {
   }
 
   const s = current.snippet
-  const progress = `${index + 1} / ${visibleQueue.length}`
+  const progress = `${Math.min(reviewed + 1, total)} / ${total}`
 
   return (
     <main className="page review-page" aria-labelledby="review-h1">
@@ -196,7 +180,7 @@ export function ReviewPage({ store, onOpen }: Props) {
             </>
           ) : (
             <>
-              <button className="btn btn-ghost" onClick={onSkip} title="Skip for now">
+              <button className="btn btn-ghost" onClick={finish} title="Skip for now">
                 Skip
               </button>
               <button className="btn btn-primary" onClick={() => setRevealed(true)} title="Reveal (Space)">

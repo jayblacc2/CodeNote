@@ -1,8 +1,9 @@
 // Lightweight toast system: context provider + useToast hook.
 
-import { createContext, useCallback, useContext, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { IconCheck } from './icons'
+import { setStorageErrorHandler } from '../lib/storage'
 
 interface ToastItem {
   id: number
@@ -44,6 +45,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setItems(prev => [...prev.slice(-2), { id, message, kind, action, dur }])
     setTimeout(() => dismiss(id), dur)
   }, [dismiss])
+
+  // Surface storage-layer errors (e.g. quota exceeded) as error toasts
+  useEffect(() => {
+    setStorageErrorHandler(msg => push(msg, 'error'))
+    return () => setStorageErrorHandler(() => {})
+  }, [push])
 
   return (
     <ToastContext.Provider value={push}>
