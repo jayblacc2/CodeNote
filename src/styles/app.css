@@ -724,30 +724,15 @@
 .theme-option.active .theme-option-label strong { color: var(--accent); }
 .theme-option-label em { font-style: normal; font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.key-field { position: relative; }
-.key-field .input { padding-right: 74px; padding-left: 34px; }
-.key-lock {
-  position: absolute;
-  left: 11px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-3);
-  display: inline-flex;
-  pointer-events: none;
-}
-.key-field:hover .key-lock, .key-field:focus-within .key-lock { color: var(--accent); }
-.key-reveal {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent-strong);
-  padding: 5px 9px;
+.auth-account-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: var(--r-sm);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
 }
-.key-reveal:hover { background: var(--accent-soft); }
 
 .status-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-top: 10px; min-height: 18px; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; }

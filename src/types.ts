@@ -41,11 +41,6 @@ export interface PomodoroSettings {
 
 export interface Settings {
   theme: { mode: ThemeMode }
-  ai: {
-    apiKey: string
-    baseUrl: string
-    model: string
-  }
   pomodoro: PomodoroSettings
   /** Auto-delete trashed snippets after this many days (from the moment they were trashed). */
   trashRetentionDays: number
@@ -53,11 +48,6 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: { mode: 'system' },
-  ai: {
-    apiKey: '',
-    baseUrl: 'https://api.openai.com/v1',
-    model: 'gpt-4o-mini',
-  },
   pomodoro: {
     focusMin: 25,
     shortMin: 5,

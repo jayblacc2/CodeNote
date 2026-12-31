@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { App } from './App.tsx'
 import { ToastProvider } from './components/toast.tsx'
 import { ConfirmProvider } from './components/confirm.tsx'
+import { AuthProvider } from './components/auth.tsx'
 import './styles/theme.css'
 import './styles/global.css'
 import './styles/app.css'
@@ -20,7 +21,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ToastProvider>
       <ConfirmProvider>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </ConfirmProvider>
     </ToastProvider>
   </React.StrictMode>,

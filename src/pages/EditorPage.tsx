@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import type { Snippet, SnippetVersion } from '../types'
 import { detectLanguage } from '../lib/detect'
 import { refactorCode } from '../lib/ai'
+import type { AiResult } from '../lib/ai'
 import { normalizeLang } from '../lib/highlight'
 import { renderMarkdown } from '../lib/markdown'
 import { langLabel, LANGUAGES } from '../lib/languages'
@@ -28,12 +29,11 @@ type NotesMode = 'edit' | 'preview'
 type AiState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'done'; code: string; explanation: string; error?: never }
-  | { status: 'error'; error: string }
+  | { status: 'done'; code: string; explanation: string; remainingToday?: number; error?: never }
+  | { status: 'error'; error: string; reason?: AiResult['reason'] }
 
 export const EditorPage = memo(function EditorPage({ id, store, onBack }: Props) {
   const snippet = store.snippets[id]
-  const settings = store.settings
   const toast = useToast()
   const [notesMode, setNotesMode] = useState<NotesMode>('edit')
   const [showHistory, setShowHistory] = useState(false)
@@ -129,12 +129,12 @@ export const EditorPage = memo(function EditorPage({ id, store, onBack }: Props)
   const runRefactor = async () => {
     if (!snippet.code.trim()) { toast('Add some code first', 'error'); return }
     setAi({ status: 'loading' })
-    const res = await refactorCode(snippet.code, snippet.language, settings.ai)
+    const res = await refactorCode(snippet.code, snippet.language)
     if (!mountedRef.current) return
     if (res.ok && res.code) {
-      setAi({ status: 'done', code: res.code, explanation: res.explanation ?? '' })
+      setAi({ status: 'done', code: res.code, explanation: res.explanation ?? '', remainingToday: res.remainingToday })
     } else {
-      setAi({ status: 'error', error: res.error ?? 'Unknown error' })
+      setAi({ status: 'error', error: res.error ?? 'Unknown error', reason: res.reason })
     }
   }
 
@@ -243,8 +243,8 @@ export const EditorPage = memo(function EditorPage({ id, store, onBack }: Props)
       {/* ── AI result panel ── */}
       {ai.status === 'loading' && (
         <div className="ai-panel">
-          <div className="ai-panel-head"><span className="ai-spinner" /> Refactoring with {settings.ai.model}…</div>
-          <p className="muted" style={{ margin: 0, fontSize: 13 }}>Your code is sent only to {settings.ai.baseUrl} using your own key.</p>
+          <div className="ai-panel-head"><span className="ai-spinner" /> Refactoring with AI…</div>
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>Sent via CodeNote's secure proxy to your AI provider. No API key is stored on this device.</p>
         </div>
       )}
       {ai.status === 'error' && (
@@ -252,6 +252,9 @@ export const EditorPage = memo(function EditorPage({ id, store, onBack }: Props)
           <div className="ai-panel-head"><IconSparkles size={15} /> AI refactor failed</div>
           <div className="ai-error">{ai.error}</div>
           <div className="ai-actions">
+            {ai.reason === 'auth' && (
+              <button className="btn btn-secondary" onClick={() => { window.location.hash = '#/settings' }}>Sign in in Settings</button>
+            )}
             <button className="btn btn-ghost" onClick={() => setAi({ status: 'idle' })}>Dismiss</button>
           </div>
         </div>
@@ -273,6 +276,9 @@ export const EditorPage = memo(function EditorPage({ id, store, onBack }: Props)
           <div className="ai-actions">
             <button className="btn btn-primary" onClick={acceptRefactor}><IconCheck size={15} /> Apply refactor</button>
             <button className="btn btn-secondary" onClick={() => setAi({ status: 'idle' })}>Discard</button>
+            {ai.remainingToday !== undefined && (
+              <span className="muted caption" style={{ alignSelf: 'center' }}>{ai.remainingToday} AI refactors left today</span>
+            )}
           </div>
         </div>
       )}

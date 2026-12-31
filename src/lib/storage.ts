@@ -64,14 +64,22 @@ export function deleteSnippetById(id: string) {
 export function loadSettings(): Settings {
   try {
     const raw = JSON.parse(localStorage.getItem(K_SETTINGS) ?? '{}')
-    return {
+    const settings: Settings = {
       theme: { mode: raw?.theme?.mode ?? DEFAULT_SETTINGS.theme.mode },
-      ai: { ...DEFAULT_SETTINGS.ai, ...(raw?.ai ?? {}) },
       pomodoro: { ...DEFAULT_SETTINGS.pomodoro, ...(raw?.pomodoro ?? {}) },
       trashRetentionDays: raw?.trashRetentionDays ?? DEFAULT_SETTINGS.trashRetentionDays,
     }
+    // Migration: permanently remove legacy client-side AI credentials (apiKey/baseUrl) from localStorage.
+    if (raw && typeof raw === 'object' && 'ai' in raw) {
+      saveSettings(settings)
+    }
+    return settings
   } catch {
-    return { ...DEFAULT_SETTINGS }
+    return {
+      theme: { ...DEFAULT_SETTINGS.theme },
+      pomodoro: { ...DEFAULT_SETTINGS.pomodoro },
+      trashRetentionDays: DEFAULT_SETTINGS.trashRetentionDays,
+    }
   }
 }
 
@@ -81,7 +89,7 @@ export function saveSettings(s: Settings) {
 
 // ── Backup export / import ──────────────────────────────────────────────────
 
-export function exportBackup(includeApiKey: boolean): void {
+export function exportBackup(): void {
   flushSnippets()
   const payload = {
     app: 'codenote',
@@ -94,7 +102,6 @@ export function exportBackup(includeApiKey: boolean): void {
       pomodoroRecords: loadRecords(),
       settings: {
         theme: loadSettings().theme,
-        ...(includeApiKey ? { ai: loadSettings().ai } : {}),
         pomodoro: loadSettings().pomodoro,
         trashRetentionDays: loadSettings().trashRetentionDays,
       },
@@ -129,10 +136,7 @@ export function importBackup(jsonText: string): boolean {
       const cur = loadSettings()
       saveSettings({ ...cur, theme: d.settings.theme })
     }
-    if (d.settings?.ai) {
-      const cur = loadSettings()
-      saveSettings({ ...cur, ai: { ...cur.ai, ...d.settings.ai } })
-    }
+    // Never import AI provider/credential fields from backups (legacy backups may contain keys or baseUrls).
     if (d.settings?.pomodoro) {
       const cur = loadSettings()
       saveSettings({ ...cur, pomodoro: { ...cur.pomodoro, ...d.settings.pomodoro } })

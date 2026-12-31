@@ -1,12 +1,14 @@
-import { memo, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { Settings, ThemeMode, PomodoroSettings } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
 import { exportBackup, importBackup, storageStats, wipeAllData } from '../lib/storage'
 import { useToast } from '../components/toast'
 import { useConfirm } from '../components/confirm'
+import { useAuth } from '../components/auth'
+import { fetchAiQuota } from '../lib/ai'
 import { timeAgo } from '../lib/utils'
 import {
-  IconShield, IconLock, IconCheck, IconMonitor, IconEye, IconEyeOff,
+  IconShield, IconCheck, IconMonitor,
   IconDownload, IconUpload, IconX, IconSun, IconMoon, IconTimer, IconRotateCcw, IconTrash,
 } from '../components/icons'
 import type { StoreApi } from '../hooks/useStore'
@@ -15,10 +17,10 @@ interface Props {
   store: StoreApi
 }
 
-type AiStatus =
+type AiQuotaStatus =
   | { state: 'idle' }
-  | { state: 'testing' }
-  | { state: 'ok'; message: string }
+  | { state: 'loading' }
+  | { state: 'ok'; remaining: number; limit: number }
   | { state: 'error'; message: string }
 
 const THEME_OPTIONS: { value: ThemeMode; label: string; hint: string }[] = [
@@ -32,12 +34,12 @@ export const SettingsPage = memo(function SettingsPage({ store }: Props) {
   const toast = useToast()
   const confirm = useConfirm()
   const fileRef = useRef<HTMLInputElement>(null)
-  const [showKey, setShowKey] = useState(false)
-  const [includeKey, setIncludeKey] = useState(false)
-  const [aiStatus, setAiStatus] = useState<AiStatus>({ state: 'idle' })
+  const auth = useAuth()
+  const [signInEmail, setSignInEmail] = useState('')
+  const [signInBusy, setSignInBusy] = useState(false)
+  const [signInMessage, setSignInMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  const [aiQuota, setAiQuota] = useState<AiQuotaStatus>({ state: 'idle' })
   const [stats] = useState(() => storageStats())
-
-  const ai = settings.ai
   const pm = { ...DEFAULT_SETTINGS.pomodoro, ...settings.pomodoro }
 
   const update = (patch: Partial<Settings>) => updateSettings(patch)
@@ -101,32 +103,46 @@ export const SettingsPage = memo(function SettingsPage({ store }: Props) {
     toast('Trash emptied', 'success')
   }
 
-  const testConnection = async () => {
-    setAiStatus({ state: 'testing' })
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 12000)
-    try {
-      const res = await fetch(`${ai.baseUrl.replace(/\/+$/, '')}/models`, {
-        headers: { Authorization: `Bearer ${ai.apiKey.trim()}` },
-        signal: controller.signal,
-      })
-      if (!res.ok) {
-        setAiStatus({ state: 'error', message: res.status === 401 || res.status === 403 ? 'Invalid API key (HTTP 401)' : `HTTP ${res.status}` })
-        return
-      }
-      const data = await res.json()
-      const modelList: string[] = (data?.data ?? []).map((m: { id: string }) => m.id)
-      const hasModel = modelList.includes(ai.model)
-      setAiStatus({ state: 'ok', message: `Connected — ${hasModel ? 'model found' : `model "${ai.model}" not listed (${modelList.length} available)`}` })
-    } catch (err) {
-      setAiStatus({ state: 'error', message: err instanceof TypeError ? 'Network/CORS failure — check the Base URL and provider' : 'Connection failed' })
-    } finally {
-      clearTimeout(timer)
+  const refreshAiQuota = async () => {
+    setAiQuota({ state: 'loading' })
+    const r = await fetchAiQuota()
+    if (r.ok && r.remainingToday !== undefined && r.dailyLimit !== undefined) {
+      setAiQuota({ state: 'ok', remaining: r.remainingToday, limit: r.dailyLimit })
+    } else {
+      setAiQuota({ state: 'error', message: r.error || 'Could not check AI status.' })
     }
   }
 
+  useEffect(() => {
+    if (auth.email) {
+      refreshAiQuota()
+    } else {
+      setAiQuota({ state: 'idle' })
+    }
+  }, [auth.email])
+
+  const onMagicLink = async () => {
+    setSignInBusy(true)
+    setSignInMessage(null)
+    const res = await auth.signInWithEmail(signInEmail)
+    setSignInBusy(false)
+    if (res.ok) {
+      setSignInMessage({ kind: 'ok', text: `Magic link sent to ${signInEmail.trim()} — open it in this browser to sign in.` })
+    } else {
+      setSignInMessage({ kind: 'error', text: res.error || 'Could not send magic link.' })
+    }
+  }
+
+  const onGoogle = async () => {
+    setSignInBusy(true)
+    setSignInMessage(null)
+    const res = await auth.signInWithGoogle()
+    setSignInBusy(false)
+    if (!res.ok) setSignInMessage({ kind: 'error', text: res.error || 'Could not start Google sign-in.' })
+  }
+
   const onExport = () => {
-    exportBackup(includeKey)
+    exportBackup()
     toast('Backup downloaded', 'success')
   }
 
@@ -201,79 +217,87 @@ export const SettingsPage = memo(function SettingsPage({ store }: Props) {
       <section className="card settings-section">
         <h2>AI Refactoring</h2>
         <p className="section-sub">
-          Bring your own OpenAI-compatible API key. Requests go <strong>directly</strong> from this browser to the endpoint
-          you configure — no intermediate server ever sees your code or your key.
+          Built-in AI — <strong>no API key needed on your device</strong>. Requests go through CodeNote's secure serverless
+          proxy, which holds the AI key on the server and forwards your snippet to your AI provider.
         </p>
 
-        <div className="field">
-          <label htmlFor="ai-key">API key</label>
-          <div className="key-field">
-            <span className="key-lock" aria-hidden><IconLock size={13} /></span>
-            <input
-              id="ai-key"
-              className="input mono"
-              type={showKey ? 'text' : 'password'}
-              value={ai.apiKey}
-              placeholder="sk-…"
-              autoComplete="off"
-              spellCheck={false}
-              onChange={e => update({ ai: { ...ai, apiKey: e.target.value } })}
-            />
-            <button className="key-reveal" onClick={() => setShowKey(v => !v)} aria-label={showKey ? 'Hide key' : 'Show key'}>
-              {showKey ? <IconEyeOff size={14} /> : <IconEye size={14} />}
-            </button>
+        {!auth.configured ? (
+          <div className="privacy-note" style={{ marginTop: 0 }}>
+            <IconShield size={16} />
+            <span>
+              AI sign-in isn't configured yet. Set <code className="mono">VITE_SUPABASE_URL</code> and{' '}
+              <code className="mono">VITE_SUPABASE_ANON_KEY</code> in your deployment environment and redeploy.
+            </span>
           </div>
-          <span className="hint">Stored only in this browser's local storage. Never logged, never sent anywhere except your own AI requests.</span>
-        </div>
-
-        <div className="field">
-          <label htmlFor="ai-url">Base URL (OpenAI-compatible)</label>
-          <input
-            id="ai-url"
-            className="input mono"
-            value={ai.baseUrl}
-            placeholder="https://api.openai.com/v1"
-            onChange={e => update({ ai: { ...ai, baseUrl: e.target.value } })}
-          />
-          <span className="hint">
-            Works with OpenAI, Azure OpenAI, Ollama, LM Studio, OpenRouter, Groq, local servers… any <code className="mono">/chat/completions</code> endpoint.
-          </span>
-        </div>
-
-        <div className="field">
-          <label htmlFor="ai-model">Model</label>
-          <input
-            id="ai-model"
-            className="input mono"
-            value={ai.model}
-            placeholder="gpt-4o-mini"
-            onChange={e => update({ ai: { ...ai, model: e.target.value } })}
-          />
-        </div>
-
-        <div className="ai-actions">
-          <button
-            className={`btn btn-secondary ${aiStatus.state === 'testing' ? 'shimmering' : ''}`}
-            onClick={testConnection}
-            disabled={aiStatus.state === 'testing' || !ai.apiKey.trim()}
-          >
-            {aiStatus.state === 'testing' ? <span className="ai-spinner" /> : null}
-            {aiStatus.state === 'testing' ? 'Testing…' : 'Test connection'}
-          </button>
-        </div>
-        {(aiStatus.state === 'ok' || aiStatus.state === 'error') && (
-          <div className="status-row">
-            <span className={`status-dot ${aiStatus.state}`} />
-            <span>{aiStatus.message}</span>
-          </div>
+        ) : !auth.ready ? (
+          <div className="ai-actions" style={{ marginTop: 0 }}><span className="ai-spinner" /> Checking sign-in…</div>
+        ) : auth.email ? (
+          <>
+            <div className="field">
+              <label>Signed in account</label>
+              <div className="auth-account-row">
+                <span className="mono" style={{ fontSize: 13.5, overflowWrap: 'anywhere' }}>{auth.email}</span>
+                <span className="spacer" />
+                <button className="btn btn-ghost btn-xs" onClick={() => auth.signOut()}>Sign out</button>
+              </div>
+            </div>
+            <div className="ai-actions" style={{ marginTop: 0 }}>
+              <button className="btn btn-secondary" onClick={refreshAiQuota} disabled={aiQuota.state === 'loading'}>
+                {aiQuota.state === 'loading' ? <span className="ai-spinner" /> : null}
+                {aiQuota.state === 'loading' ? 'Checking…' : 'Refresh AI status'}
+              </button>
+            </div>
+            {aiQuota.state === 'ok' && (
+              <div className="status-row">
+                <span className={`status-dot ${aiQuota.remaining > 0 ? 'ok' : 'pending'}`} />
+                <span>{aiQuota.remaining} of {aiQuota.limit} AI refactors remaining today</span>
+              </div>
+            )}
+            {aiQuota.state === 'error' && (
+              <div className="status-row">
+                <span className="status-dot err" />
+                <span>{aiQuota.message}</span>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="field">
+              <label htmlFor="ai-signin-email">Email (magic link)</label>
+              <input
+                id="ai-signin-email"
+                className="input"
+                type="email"
+                placeholder="you@example.com"
+                value={signInEmail}
+                autoComplete="email"
+                onChange={e => setSignInEmail(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && !signInBusy && signInEmail.trim()) onMagicLink() }}
+              />
+              <span className="hint">A free account protects the built-in AI from abuse and includes a daily allowance. No password needed.</span>
+            </div>
+            <div className="ai-actions" style={{ marginTop: 0 }}>
+              <button className="btn btn-primary" onClick={onMagicLink} disabled={signInBusy || !signInEmail.trim()}>
+                {signInBusy ? <span className="ai-spinner" /> : null}
+                {signInBusy ? 'Please wait…' : 'Send magic link'}
+              </button>
+              <button className="btn btn-secondary" onClick={onGoogle} disabled={signInBusy}>Continue with Google</button>
+            </div>
+            {signInMessage && (
+              <div className="status-row">
+                <span className={`status-dot ${signInMessage.kind === 'ok' ? 'ok' : 'err'}`} />
+                <span>{signInMessage.text}</span>
+              </div>
+            )}
+          </>
         )}
 
         <div className="privacy-note">
           <IconShield size={16} />
           <span>
-            Privacy guarantee: the AI module is the <em>only</em> code path in this app that makes a network request.
-            When you click <strong>Refactor with AI</strong>, your snippet is sent straight to{' '}
-            <code className="mono">{ai.baseUrl || 'your endpoint'}</code> with your key. No analytics, no telemetry, no third parties.
+            Privacy note: snippets, notes, and settings stay in your browser's local storage. Only when you press{' '}
+            <strong>Refactor with AI</strong> is that snippet sent over HTTPS to CodeNote's serverless proxy, which forwards it to the
+            configured OpenAI-compatible provider for processing. The proxy does not store your code, and no AI provider key is ever saved on your device.
           </span>
         </div>
       </section>
@@ -453,11 +477,6 @@ export const SettingsPage = memo(function SettingsPage({ store }: Props) {
           <div className="stat-box"><div className="stat-num">{stats.versionCount}</div><div className="stat-label">Versions</div></div>
           <div className="stat-box"><div className="stat-num">{(stats.bytes / 1024).toFixed(1)} KB</div><div className="stat-label">Stored</div></div>
         </div>
-
-        <label className="checkbox-row" style={{ marginBottom: 14 }}>
-          <input type="checkbox" checked={includeKey} onChange={e => setIncludeKey(e.target.checked)} />
-          Include API key in backup file (off by default for safety)
-        </label>
 
         <div className="ai-actions">
           <button className="btn btn-secondary" onClick={onExport}><IconDownload size={15} /> Export backup</button>

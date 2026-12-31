@@ -16,4 +16,4 @@ dist
 # Logs
 npm-debug.log*
 yarn-debug.log*
-*.log
+*.log`n.vercel
